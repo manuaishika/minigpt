@@ -17,6 +17,7 @@ import { KernelRunner } from '../gpu/kernels/kernelRunner';
 import type { MatmulKind, TiledConfig } from '../gpu/kernels/kernels';
 import { BASELINE_OPTIONS, GpuEngine, type GpuEngineOptions } from '../gpu/model/gpuEngine';
 import type { GpuRuntime } from '../gpu/runtime/gpuRuntime';
+import { autotune } from '../gpu/tuning/autotune';
 import { type Stats, summarize } from './stats';
 
 export interface BenchResult {
@@ -216,7 +217,14 @@ export async function runBenchmarkSuite(runtime: GpuRuntime | null, model: Loade
     const cases: EngineCase[] = [{ name: 'cpu-reference', make: async () => new CpuEngine(model) }];
     if (runtime) {
       const gpuCase = (name: string, opts: Partial<GpuEngineOptions>): EngineCase => ({ name, make: () => GpuEngine.create(runtime, model, opts) });
-      cases.push(gpuCase('gpu-baseline-f32 (naive, unfused)', BASELINE_OPTIONS), gpuCase('gpu-optimized-f32', {}));
+      cases.push(gpuCase('gpu-baseline-f32 (naive, unfused)', BASELINE_OPTIONS), gpuCase('gpu-optimized-f32 (default configs)', {}));
+      cases.push({
+        name: 'gpu-autotuned-f32',
+        make: async () => {
+          const t = await autotune(runtime, model.config, 'f32', { useCache: false, onProgress: (m) => o.onProgress?.(`autotune: ${m}`) });
+          return GpuEngine.create(runtime, model, { matvec: t.matvec, matvecBT: t.matvecBT, tiled: t.tiled, autoKernels: t.kernels });
+        },
+      });
       if (!o.quick) {
         cases.push(gpuCase('gpu-optimized-f16', { weightFormat: 'f16' }), gpuCase('gpu-optimized-int8', { weightFormat: 'int8' }));
         if (runtime.has('shader-f16')) cases.push(gpuCase('gpu-optimized-f16native', { weightFormat: 'f16native' }));

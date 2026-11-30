@@ -32,6 +32,8 @@ export interface TuneMeasurement {
 }
 
 export interface TuneResult {
+  /** Which kernel family wins per role (the naive kernel is always a candidate). */
+  kernels: { decode: 'matvec' | 'naive'; lmHead: 'matvecBT' | 'naive'; prefill: 'tiled' | 'naive' };
   matvec: MatvecConfig;
   matvecBT: MatvecConfig;
   tiled: TiledConfig;
@@ -49,7 +51,7 @@ function rand(n: number, seed: number): Float32Array {
 
 export function tuneKey(runtime: GpuRuntime, c: ModelConfig, format: WeightFormat): string {
   const a = runtime.report.adapter;
-  return `iris-autotune-v1|${a?.vendor}|${a?.architecture}|${a?.device}|${a?.description}|${format}|${c.dModel}x${c.dFF}x${c.vocabSize}`;
+  return `iris-autotune-v2|${a?.vendor}|${a?.architecture}|${a?.device}|${a?.description}|${format}|${c.dModel}x${c.dFF}x${c.vocabSize}`;
 }
 
 function readCache(key: string): TuneResult | null {
@@ -93,7 +95,7 @@ export async function autotune(
     return total;
   }
 
-  async function best<T extends MatvecConfig | TiledConfig>(kind: MatmulKind, cands: T[], shapes: [number, number, number][], tb: boolean, fallback: T): Promise<T> {
+  async function best<T extends MatvecConfig | TiledConfig>(kind: MatmulKind, cands: T[], shapes: [number, number, number][], tb: boolean, fallback: T): Promise<{ cfg: T; ms: number }> {
     let bestCfg = fallback;
     let bestMs = Infinity;
     for (const cand of cands) {
@@ -108,17 +110,28 @@ export async function autotune(
       }
     }
     opts.onProgress?.(`${kind}: best ${JSON.stringify(bestCfg)} (${bestMs.toFixed(3)} ms over ${shapes.length} shapes)`);
-    return bestCfg;
+    return { cfg: bestCfg, ms: bestMs };
   }
 
   try {
     const lim = runtime.device.limits.maxComputeInvocationsPerWorkgroup;
     const ok = (x: MatvecConfig | TiledConfig) => x.WG_X * x.WG_Y <= lim;
-    const matvec = await best('matvec', MATVEC_CANDIDATES.filter(ok), [[1, D, 3 * D], [1, D, D], [1, D, F], [1, F, D]], false, DEFAULT_MATVEC);
-    const matvecBT = await best('matvecBT', MATVEC_BT_CANDIDATES.filter(ok), [[1, D, V]], true, DEFAULT_MATVEC_BT);
+    const decodeShapes: [number, number, number][] = [[1, D, 3 * D], [1, D, D], [1, D, F], [1, F, D]];
     const M = Math.min(64, c.contextLength);
-    const tiled = await best('tiled', TILED_CANDIDATES.filter(ok), [[M, D, 3 * D], [M, D, F], [M, F, D]], false, DEFAULT_TILED);
-    const result: TuneResult = { matvec, matvecBT, tiled, timing, measurements, key, at: new Date().toISOString(), fromCache: false };
+    const prefillShapes: [number, number, number][] = [[M, D, 3 * D], [M, D, F], [M, F, D]];
+    const matvec = await best('matvec', MATVEC_CANDIDATES.filter(ok), decodeShapes, false, DEFAULT_MATVEC);
+    const naiveDecode = await score('naive', { WG_X: 16, WG_Y: 16 }, decodeShapes, false);
+    const matvecBT = await best('matvecBT', MATVEC_BT_CANDIDATES.filter(ok), [[1, D, V]], true, DEFAULT_MATVEC_BT);
+    const naiveHead = await score('naive', { WG_X: 16, WG_Y: 16 }, [[1, D, V]], true);
+    const tiled = await best('tiled', TILED_CANDIDATES.filter(ok), prefillShapes, false, DEFAULT_TILED);
+    const naivePrefill = await score('naive', { WG_X: 16, WG_Y: 16 }, prefillShapes, false);
+    const kernels: TuneResult['kernels'] = {
+      decode: naiveDecode < matvec.ms ? 'naive' : 'matvec',
+      lmHead: naiveHead < matvecBT.ms ? 'naive' : 'matvecBT',
+      prefill: naivePrefill < tiled.ms ? 'naive' : 'tiled',
+    };
+    opts.onProgress?.(`kernel families: ${JSON.stringify(kernels)}`);
+    const result: TuneResult = { kernels, matvec: matvec.cfg, matvecBT: matvecBT.cfg, tiled: tiled.cfg, timing, measurements, key, at: new Date().toISOString(), fromCache: false };
     try {
       localStorage.setItem(key, JSON.stringify(result));
     } catch {

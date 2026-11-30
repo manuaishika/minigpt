@@ -71,7 +71,17 @@ export interface GpuEngineOptions {
   profileKernels: boolean;
   maxTopK: number;
   budgetBytes: number;
+  /** Kernel choice per role when matmul === 'auto' (set by the autotuner). */
+  autoKernels: AutoKernels;
 }
+
+export interface AutoKernels {
+  decode: 'matvec' | 'naive';
+  lmHead: 'matvecBT' | 'naive';
+  prefill: 'tiled' | 'naive';
+}
+
+export const DEFAULT_AUTO_KERNELS: AutoKernels = { decode: 'matvec', lmHead: 'matvecBT', prefill: 'tiled' };
 
 export const OPTIMIZED_OPTIONS: GpuEngineOptions = {
   weightFormat: 'f32',
@@ -85,6 +95,7 @@ export const OPTIMIZED_OPTIONS: GpuEngineOptions = {
   profileKernels: false,
   maxTopK: 64,
   budgetBytes: DEFAULT_BUDGET_BYTES,
+  autoKernels: DEFAULT_AUTO_KERNELS,
 };
 
 export const BASELINE_OPTIONS: GpuEngineOptions = { ...OPTIMIZED_OPTIONS, matmul: 'naive', attention: 'unfused', fuseEpilogues: false };
@@ -175,7 +186,8 @@ export class GpuEngine implements InferenceEngine {
 
   get description(): string {
     const o = this.options;
-    return `WebGPU (${o.weightFormat} weights, matmul=${o.matmul}, attention=${o.attention}, fused epilogues=${o.fuseEpilogues}${this.ctx?.reduce === 'subgroup' ? ', subgroup reductions' : ''})`;
+    const auto = o.matmul === 'auto' ? `[${o.autoKernels.decode}/${o.autoKernels.lmHead}/${o.autoKernels.prefill}]` : '';
+    return `WebGPU (${o.weightFormat} weights, matmul=${o.matmul}${auto}, attention=${o.attention}, fused epilogues=${o.fuseEpilogues}${this.ctx?.reduce === 'subgroup' ? ', subgroup reductions' : ''})`;
   }
 
   get position(): number {
@@ -293,8 +305,9 @@ export class GpuEngine implements InferenceEngine {
     const m = this.options.matmul;
     if (m === 'naive') return 'naive';
     if (m === 'tiled') return 'tiled';
-    if (mode === 'prefill') return 'tiled';
-    return transposeB ? 'matvecBT' : 'matvec';
+    const k = this.options.autoKernels;
+    if (mode === 'prefill') return k.prefill;
+    return transposeB ? k.lmHead : k.decode;
   }
 
   private async buildPlan(mode: 'decode' | 'prefill'): Promise<KernelDispatch[]> {
@@ -345,7 +358,7 @@ export class GpuEngine implements InferenceEngine {
       await linear(`${p}mlp.c_proj`, b.ff, W(p + 'mlp.c_proj.weight'), P(p + 'mlp.c_proj.bias'), b.xa, F, D, false, b.xb);
     }
     ops.push(await layerNormKernel(ctx, { label: 'ln_f', X: b.xa, gamma: P('ln_f.weight'), beta: P('ln_f.bias'), Y: b.lnf, D, eps: c.layerNormEps, lastRowOnly: true }));
-    const headKind = this.options.matmul === 'auto' ? 'matvecBT' : this.matmulKind(mode, true);
+    const headKind = this.options.matmul === 'auto' ? this.options.autoKernels.lmHead : this.matmulKind(mode, true);
     ops.push(await matmulKernel(ctx, {
       label: 'lm_head', category: `matmul:${headKind}`, kind: headKind, A: b.lnf, W: W('wte'), C: b.logits, K: D, N: c.vocabSize, transposeB: true, rowsOverride: 1,
       tiled: o.tiled, matvec: o.matvecBT,

@@ -70,7 +70,12 @@ export function PlaygroundPage() {
     const m = models.find((x) => x.id === id);
     if (!m) return;
     setMessages([]);
-    await manager.load(await loadModelFromUrl(m.path), s.backend ?? 'webgpu').catch(() => undefined);
+    try {
+      await manager.load(await loadModelFromUrl(m.path), s.backend ?? 'webgpu');
+    } catch (e) {
+      const hint = (m as ModelEntry & { optional?: boolean }).optional ? ' — this model is not bundled; run `npm run import:gpt2` first.' : '';
+      setMessages([{ role: 'model', text: '', error: `could not load ${m.name}: ${(e as Error).message}${hint}` }]);
+    }
   }
 
   const set = <K extends keyof SamplingParams>(k: K, v: SamplingParams[K]) => setParams((p) => ({ ...p, [k]: v }));

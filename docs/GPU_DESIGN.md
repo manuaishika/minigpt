@@ -124,12 +124,16 @@ per adapter + model shape + weight format) the autotuner times:
 * 7 LM-head (matvecBᵀ) shapes, from 32-lane reductions to thread-per-output,
 * 5 tiled configurations on 64-row prefill projections,
 
-using timestamp queries when available (wall time otherwise) and selects the
-fastest of each. Every candidate is covered by the numerical self-test.
+and, for each of the three roles (decode projections, LM head, prefill), also
+the **naive** kernel — so the kernel *family* is chosen by measurement too
+(`autoKernels`). Timing uses timestamp queries when available (wall time
+otherwise) and the fastest option wins. Every candidate is covered by the numerical self-test.
 Example of why this matters, measured on the SwiftShader software adapter used
 in CI: the LM-head kernel ranges from 12.8 ms (thread-per-output) to 279 ms
 (64-lane reduction). On a real GPU the ranking is expected to differ, which is
-exactly why it is measured.
+exactly why it is measured. On SwiftShader the autotuner selects the naive
+kernel for all three roles (barrier-heavy kernels are expensive in a CPU
+emulation), which made decode 6.3× faster than the untuned defaults.
 
 ## Memory management (`src/gpu/buffers/memoryManager.ts`)
 

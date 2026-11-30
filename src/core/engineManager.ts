@@ -110,8 +110,10 @@ export class EngineManager {
     this.set({}, 'autotuning kernel configurations on this GPU…');
     try {
       const t = await autotune(rt, model.config, format, { onProgress: (m) => this.set({}, `autotune: ${m}`) });
-      this.set({ tuning: t }, `autotune ${t.fromCache ? '(cached)' : `(${t.measurements.length} configs measured, ${t.timing})`}: matvec ${t.matvec.WG_X}x${t.matvec.WG_Y}, lm_head ${t.matvecBT.WG_X}x${t.matvecBT.WG_Y}, tiled ${t.tiled.WG_X}x${t.tiled.WG_Y} r${t.tiled.TM}x${t.tiled.TN} bk${t.tiled.BK}`);
-      return { ...this.gpuOptions, matvec: t.matvec, matvecBT: t.matvecBT, tiled: t.tiled };
+      this.set({ tuning: t }, `autotune ${t.fromCache ? '(cached)' : `(${t.measurements.length} configs measured, ${t.timing})`}: kernels decode=${t.kernels.decode} lm_head=${t.kernels.lmHead} prefill=${t.kernels.prefill}; matvec ${t.matvec.WG_X}x${t.matvec.WG_Y}, lm_head ${t.matvecBT.WG_X}x${t.matvecBT.WG_Y}, tiled ${t.tiled.WG_X}x${t.tiled.WG_Y} r${t.tiled.TM}x${t.tiled.TN} bk${t.tiled.BK}`);
+      const tuned: Partial<GpuEngineOptions> = { ...this.gpuOptions, matvec: t.matvec, matvecBT: t.matvecBT, tiled: t.tiled };
+      if ((this.gpuOptions.matmul ?? 'auto') === 'auto') tuned.autoKernels = t.kernels;
+      return tuned;
     } catch (e) {
       this.set({ tuning: null }, `autotune failed, using defaults: ${(e as Error).message}`);
       return this.gpuOptions;

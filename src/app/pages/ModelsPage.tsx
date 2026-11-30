@@ -143,7 +143,7 @@ export function ModelsPage() {
         )}
         {s.tuning && (
           <p className="small muted" data-testid="tuning">
-            Autotuned ({s.tuning.fromCache ? 'cached' : 'measured'} with {s.tuning.timing}, {s.tuning.at.slice(0, 19)}): matvec {s.tuning.matvec.WG_X}×{s.tuning.matvec.WG_Y},
+            Autotuned ({s.tuning.fromCache ? 'cached' : 'measured'} with {s.tuning.timing}, {s.tuning.at.slice(0, 19)}): kernels decode={s.tuning.kernels.decode}, LM head={s.tuning.kernels.lmHead}, prefill={s.tuning.kernels.prefill}; matvec {s.tuning.matvec.WG_X}×{s.tuning.matvec.WG_Y},
             LM head {s.tuning.matvecBT.WG_X}×{s.tuning.matvecBT.WG_Y}, tiled {s.tuning.tiled.WG_X}×{s.tuning.tiled.WG_Y} (regs {s.tuning.tiled.TM}×{s.tuning.tiled.TN}, BK {s.tuning.tiled.BK}).
           </p>
         )}
