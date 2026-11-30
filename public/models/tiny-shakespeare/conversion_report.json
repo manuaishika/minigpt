@@ -1,0 +1,19 @@
+{
+ "expectedTensors": 52,
+ "actualTensors": 52,
+ "missing": [],
+ "unexpected": [],
+ "badShapes": {},
+ "nonFinite": [],
+ "parameterCount": 5322240,
+ "configParameterCount": 5322240,
+ "dtype": "f32",
+ "maxAbsCastError": 0.0,
+ "validation": {
+  "tokens": 32,
+  "maxAbsLogitDiff": 2.039576724044423e-05,
+  "tolerance": 0.001,
+  "argmaxAgreement": 1.0,
+  "passed": true
+ }
+}

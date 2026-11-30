@@ -1,0 +1,15 @@
+node_modules/
+dist/
+coverage/
+playwright-report/
+test-results/
+*.log
+__pycache__/
+*.pyc
+.pytest_cache/
+python/datasets/raw/
+python/datasets/cache/
+runs/
+checkpoints/
+.vite/
+.DS_Store

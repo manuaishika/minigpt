@@ -1,0 +1,544 @@
+{
+ "format": "iris-gpt",
+ "formatVersion": 1,
+ "architecture": "gpt2",
+ "name": "tiny-shakespeare",
+ "description": "GPT-2 style model trained from scratch on tinyshakespeare (not a general assistant).",
+ "config": {
+  "vocabSize": 8192,
+  "dModel": 256,
+  "nLayers": 4,
+  "nHeads": 4,
+  "contextLength": 256,
+  "dFF": 1024,
+  "layerNormEps": 1e-05,
+  "tiedEmbeddings": true
+ },
+ "parameterCount": 5322240,
+ "weights": {
+  "file": "weights.bin",
+  "byteLength": 21288960,
+  "sha256": "77b8c238fa7ec23bf998512d4461a1606f86d9d41247593c0b4567ae624e1b10",
+  "alignment": 256
+ },
+ "tokenizer": {
+  "file": "tokenizer.json",
+  "type": "iris-bpe"
+ },
+ "tensors": [
+  {
+   "name": "wte",
+   "shape": [
+    8192,
+    256
+   ],
+   "dtype": "f32",
+   "offset": 0,
+   "byteLength": 8388608
+  },
+  {
+   "name": "wpe",
+   "shape": [
+    256,
+    256
+   ],
+   "dtype": "f32",
+   "offset": 8388608,
+   "byteLength": 262144
+  },
+  {
+   "name": "h.0.ln_1.weight",
+   "shape": [
+    256
+   ],
+   "dtype": "f32",
+   "offset": 8650752,
+   "byteLength": 1024
+  },
+  {
+   "name": "h.0.ln_1.bias",
+   "shape": [
+    256
+   ],
+   "dtype": "f32",
+   "offset": 8651776,
+   "byteLength": 1024
+  },
+  {
+   "name": "h.0.attn.c_attn.weight",
+   "shape": [
+    256,
+    768
+   ],
+   "dtype": "f32",
+   "offset": 8652800,
+   "byteLength": 786432
+  },
+  {
+   "name": "h.0.attn.c_attn.bias",
+   "shape": [
+    768
+   ],
+   "dtype": "f32",
+   "offset": 9439232,
+   "byteLength": 3072
+  },
+  {
+   "name": "h.0.attn.c_proj.weight",
+   "shape": [
+    256,
+    256
+   ],
+   "dtype": "f32",
+   "offset": 9442304,
+   "byteLength": 262144
+  },
+  {
+   "name": "h.0.attn.c_proj.bias",
+   "shape": [
+    256
+   ],
+   "dtype": "f32",
+   "offset": 9704448,
+   "byteLength": 1024
+  },
+  {
+   "name": "h.0.ln_2.weight",
+   "shape": [
+    256
+   ],
+   "dtype": "f32",
+   "offset": 9705472,
+   "byteLength": 1024
+  },
+  {
+   "name": "h.0.ln_2.bias",
+   "shape": [
+    256
+   ],
+   "dtype": "f32",
+   "offset": 9706496,
+   "byteLength": 1024
+  },
+  {
+   "name": "h.0.mlp.c_fc.weight",
+   "shape": [
+    256,
+    1024
+   ],
+   "dtype": "f32",
+   "offset": 9707520,
+   "byteLength": 1048576
+  },
+  {
+   "name": "h.0.mlp.c_fc.bias",
+   "shape": [
+    1024
+   ],
+   "dtype": "f32",
+   "offset": 10756096,
+   "byteLength": 4096
+  },
+  {
+   "name": "h.0.mlp.c_proj.weight",
+   "shape": [
+    1024,
+    256
+   ],
+   "dtype": "f32",
+   "offset": 10760192,
+   "byteLength": 1048576
+  },
+  {
+   "name": "h.0.mlp.c_proj.bias",
+   "shape": [
+    256
+   ],
+   "dtype": "f32",
+   "offset": 11808768,
+   "byteLength": 1024
+  },
+  {
+   "name": "h.1.ln_1.weight",
+   "shape": [
+    256
+   ],
+   "dtype": "f32",
+   "offset": 11809792,
+   "byteLength": 1024
+  },
+  {
+   "name": "h.1.ln_1.bias",
+   "shape": [
+    256
+   ],
+   "dtype": "f32",
+   "offset": 11810816,
+   "byteLength": 1024
+  },
+  {
+   "name": "h.1.attn.c_attn.weight",
+   "shape": [
+    256,
+    768
+   ],
+   "dtype": "f32",
+   "offset": 11811840,
+   "byteLength": 786432
+  },
+  {
+   "name": "h.1.attn.c_attn.bias",
+   "shape": [
+    768
+   ],
+   "dtype": "f32",
+   "offset": 12598272,
+   "byteLength": 3072
+  },
+  {
+   "name": "h.1.attn.c_proj.weight",
+   "shape": [
+    256,
+    256
+   ],
+   "dtype": "f32",
+   "offset": 12601344,
+   "byteLength": 262144
+  },
+  {
+   "name": "h.1.attn.c_proj.bias",
+   "shape": [
+    256
+   ],
+   "dtype": "f32",
+   "offset": 12863488,
+   "byteLength": 1024
+  },
+  {
+   "name": "h.1.ln_2.weight",
+   "shape": [
+    256
+   ],
+   "dtype": "f32",
+   "offset": 12864512,
+   "byteLength": 1024
+  },
+  {
+   "name": "h.1.ln_2.bias",
+   "shape": [
+    256
+   ],
+   "dtype": "f32",
+   "offset": 12865536,
+   "byteLength": 1024
+  },
+  {
+   "name": "h.1.mlp.c_fc.weight",
+   "shape": [
+    256,
+    1024
+   ],
+   "dtype": "f32",
+   "offset": 12866560,
+   "byteLength": 1048576
+  },
+  {
+   "name": "h.1.mlp.c_fc.bias",
+   "shape": [
+    1024
+   ],
+   "dtype": "f32",
+   "offset": 13915136,
+   "byteLength": 4096
+  },
+  {
+   "name": "h.1.mlp.c_proj.weight",
+   "shape": [
+    1024,
+    256
+   ],
+   "dtype": "f32",
+   "offset": 13919232,
+   "byteLength": 1048576
+  },
+  {
+   "name": "h.1.mlp.c_proj.bias",
+   "shape": [
+    256
+   ],
+   "dtype": "f32",
+   "offset": 14967808,
+   "byteLength": 1024
+  },
+  {
+   "name": "h.2.ln_1.weight",
+   "shape": [
+    256
+   ],
+   "dtype": "f32",
+   "offset": 14968832,
+   "byteLength": 1024
+  },
+  {
+   "name": "h.2.ln_1.bias",
+   "shape": [
+    256
+   ],
+   "dtype": "f32",
+   "offset": 14969856,
+   "byteLength": 1024
+  },
+  {
+   "name": "h.2.attn.c_attn.weight",
+   "shape": [
+    256,
+    768
+   ],
+   "dtype": "f32",
+   "offset": 14970880,
+   "byteLength": 786432
+  },
+  {
+   "name": "h.2.attn.c_attn.bias",
+   "shape": [
+    768
+   ],
+   "dtype": "f32",
+   "offset": 15757312,
+   "byteLength": 3072
+  },
+  {
+   "name": "h.2.attn.c_proj.weight",
+   "shape": [
+    256,
+    256
+   ],
+   "dtype": "f32",
+   "offset": 15760384,
+   "byteLength": 262144
+  },
+  {
+   "name": "h.2.attn.c_proj.bias",
+   "shape": [
+    256
+   ],
+   "dtype": "f32",
+   "offset": 16022528,
+   "byteLength": 1024
+  },
+  {
+   "name": "h.2.ln_2.weight",
+   "shape": [
+    256
+   ],
+   "dtype": "f32",
+   "offset": 16023552,
+   "byteLength": 1024
+  },
+  {
+   "name": "h.2.ln_2.bias",
+   "shape": [
+    256
+   ],
+   "dtype": "f32",
+   "offset": 16024576,
+   "byteLength": 1024
+  },
+  {
+   "name": "h.2.mlp.c_fc.weight",
+   "shape": [
+    256,
+    1024
+   ],
+   "dtype": "f32",
+   "offset": 16025600,
+   "byteLength": 1048576
+  },
+  {
+   "name": "h.2.mlp.c_fc.bias",
+   "shape": [
+    1024
+   ],
+   "dtype": "f32",
+   "offset": 17074176,
+   "byteLength": 4096
+  },
+  {
+   "name": "h.2.mlp.c_proj.weight",
+   "shape": [
+    1024,
+    256
+   ],
+   "dtype": "f32",
+   "offset": 17078272,
+   "byteLength": 1048576
+  },
+  {
+   "name": "h.2.mlp.c_proj.bias",
+   "shape": [
+    256
+   ],
+   "dtype": "f32",
+   "offset": 18126848,
+   "byteLength": 1024
+  },
+  {
+   "name": "h.3.ln_1.weight",
+   "shape": [
+    256
+   ],
+   "dtype": "f32",
+   "offset": 18127872,
+   "byteLength": 1024
+  },
+  {
+   "name": "h.3.ln_1.bias",
+   "shape": [
+    256
+   ],
+   "dtype": "f32",
+   "offset": 18128896,
+   "byteLength": 1024
+  },
+  {
+   "name": "h.3.attn.c_attn.weight",
+   "shape": [
+    256,
+    768
+   ],
+   "dtype": "f32",
+   "offset": 18129920,
+   "byteLength": 786432
+  },
+  {
+   "name": "h.3.attn.c_attn.bias",
+   "shape": [
+    768
+   ],
+   "dtype": "f32",
+   "offset": 18916352,
+   "byteLength": 3072
+  },
+  {
+   "name": "h.3.attn.c_proj.weight",
+   "shape": [
+    256,
+    256
+   ],
+   "dtype": "f32",
+   "offset": 18919424,
+   "byteLength": 262144
+  },
+  {
+   "name": "h.3.attn.c_proj.bias",
+   "shape": [
+    256
+   ],
+   "dtype": "f32",
+   "offset": 19181568,
+   "byteLength": 1024
+  },
+  {
+   "name": "h.3.ln_2.weight",
+   "shape": [
+    256
+   ],
+   "dtype": "f32",
+   "offset": 19182592,
+   "byteLength": 1024
+  },
+  {
+   "name": "h.3.ln_2.bias",
+   "shape": [
+    256
+   ],
+   "dtype": "f32",
+   "offset": 19183616,
+   "byteLength": 1024
+  },
+  {
+   "name": "h.3.mlp.c_fc.weight",
+   "shape": [
+    256,
+    1024
+   ],
+   "dtype": "f32",
+   "offset": 19184640,
+   "byteLength": 1048576
+  },
+  {
+   "name": "h.3.mlp.c_fc.bias",
+   "shape": [
+    1024
+   ],
+   "dtype": "f32",
+   "offset": 20233216,
+   "byteLength": 4096
+  },
+  {
+   "name": "h.3.mlp.c_proj.weight",
+   "shape": [
+    1024,
+    256
+   ],
+   "dtype": "f32",
+   "offset": 20237312,
+   "byteLength": 1048576
+  },
+  {
+   "name": "h.3.mlp.c_proj.bias",
+   "shape": [
+    256
+   ],
+   "dtype": "f32",
+   "offset": 21285888,
+   "byteLength": 1024
+  },
+  {
+   "name": "ln_f.weight",
+   "shape": [
+    256
+   ],
+   "dtype": "f32",
+   "offset": 21286912,
+   "byteLength": 1024
+  },
+  {
+   "name": "ln_f.bias",
+   "shape": [
+    256
+   ],
+   "dtype": "f32",
+   "offset": 21287936,
+   "byteLength": 1024
+  }
+ ],
+ "conversion": {
+  "expectedTensors": 52,
+  "actualTensors": 52,
+  "missing": [],
+  "unexpected": [],
+  "badShapes": {},
+  "nonFinite": [],
+  "parameterCount": 5322240,
+  "configParameterCount": 5322240,
+  "dtype": "f32",
+  "maxAbsCastError": 0.0
+ },
+ "provenance": {
+  "source": "iris-torch-ckpt-v1",
+  "step": 1200,
+  "valLoss": 5.035287308692932,
+  "dataset": "tinyshakespeare",
+  "seed": 1337,
+  "trainConfig": {
+   "steps": 2000,
+   "batch_size": 16,
+   "seq_len": 128,
+   "lr": 0.001,
+   "warmup": 100,
+   "eval_every": 200,
+   "eval_batches": 20
+  }
+ }
+}

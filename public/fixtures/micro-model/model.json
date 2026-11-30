@@ -1,0 +1,305 @@
+{
+ "format": "iris-gpt",
+ "formatVersion": 1,
+ "architecture": "gpt2",
+ "name": "micro-test",
+ "description": "Random weights for numerical tests only. Not a language model.",
+ "config": {
+  "vocabSize": 97,
+  "dModel": 48,
+  "nLayers": 2,
+  "nHeads": 3,
+  "contextLength": 32,
+  "dFF": 80,
+  "layerNormEps": 1e-05,
+  "tiedEmbeddings": true
+ },
+ "parameterCount": 41104,
+ "weights": {
+  "file": "weights.bin",
+  "byteLength": 166080,
+  "sha256": "e226a6a8fd8874b024f654bbec76c26b92683f4f2e10c89326eb7e8a1a5d1494",
+  "alignment": 256
+ },
+ "tokenizer": null,
+ "tensors": [
+  {
+   "name": "wte",
+   "shape": [
+    97,
+    48
+   ],
+   "dtype": "f32",
+   "offset": 0,
+   "byteLength": 18624
+  },
+  {
+   "name": "wpe",
+   "shape": [
+    32,
+    48
+   ],
+   "dtype": "f32",
+   "offset": 18688,
+   "byteLength": 6144
+  },
+  {
+   "name": "h.0.ln_1.weight",
+   "shape": [
+    48
+   ],
+   "dtype": "f32",
+   "offset": 24832,
+   "byteLength": 192
+  },
+  {
+   "name": "h.0.ln_1.bias",
+   "shape": [
+    48
+   ],
+   "dtype": "f32",
+   "offset": 25088,
+   "byteLength": 192
+  },
+  {
+   "name": "h.0.attn.c_attn.weight",
+   "shape": [
+    48,
+    144
+   ],
+   "dtype": "f32",
+   "offset": 25344,
+   "byteLength": 27648
+  },
+  {
+   "name": "h.0.attn.c_attn.bias",
+   "shape": [
+    144
+   ],
+   "dtype": "f32",
+   "offset": 52992,
+   "byteLength": 576
+  },
+  {
+   "name": "h.0.attn.c_proj.weight",
+   "shape": [
+    48,
+    48
+   ],
+   "dtype": "f32",
+   "offset": 53760,
+   "byteLength": 9216
+  },
+  {
+   "name": "h.0.attn.c_proj.bias",
+   "shape": [
+    48
+   ],
+   "dtype": "f32",
+   "offset": 62976,
+   "byteLength": 192
+  },
+  {
+   "name": "h.0.ln_2.weight",
+   "shape": [
+    48
+   ],
+   "dtype": "f32",
+   "offset": 63232,
+   "byteLength": 192
+  },
+  {
+   "name": "h.0.ln_2.bias",
+   "shape": [
+    48
+   ],
+   "dtype": "f32",
+   "offset": 63488,
+   "byteLength": 192
+  },
+  {
+   "name": "h.0.mlp.c_fc.weight",
+   "shape": [
+    48,
+    80
+   ],
+   "dtype": "f32",
+   "offset": 63744,
+   "byteLength": 15360
+  },
+  {
+   "name": "h.0.mlp.c_fc.bias",
+   "shape": [
+    80
+   ],
+   "dtype": "f32",
+   "offset": 79104,
+   "byteLength": 320
+  },
+  {
+   "name": "h.0.mlp.c_proj.weight",
+   "shape": [
+    80,
+    48
+   ],
+   "dtype": "f32",
+   "offset": 79616,
+   "byteLength": 15360
+  },
+  {
+   "name": "h.0.mlp.c_proj.bias",
+   "shape": [
+    48
+   ],
+   "dtype": "f32",
+   "offset": 94976,
+   "byteLength": 192
+  },
+  {
+   "name": "h.1.ln_1.weight",
+   "shape": [
+    48
+   ],
+   "dtype": "f32",
+   "offset": 95232,
+   "byteLength": 192
+  },
+  {
+   "name": "h.1.ln_1.bias",
+   "shape": [
+    48
+   ],
+   "dtype": "f32",
+   "offset": 95488,
+   "byteLength": 192
+  },
+  {
+   "name": "h.1.attn.c_attn.weight",
+   "shape": [
+    48,
+    144
+   ],
+   "dtype": "f32",
+   "offset": 95744,
+   "byteLength": 27648
+  },
+  {
+   "name": "h.1.attn.c_attn.bias",
+   "shape": [
+    144
+   ],
+   "dtype": "f32",
+   "offset": 123392,
+   "byteLength": 576
+  },
+  {
+   "name": "h.1.attn.c_proj.weight",
+   "shape": [
+    48,
+    48
+   ],
+   "dtype": "f32",
+   "offset": 124160,
+   "byteLength": 9216
+  },
+  {
+   "name": "h.1.attn.c_proj.bias",
+   "shape": [
+    48
+   ],
+   "dtype": "f32",
+   "offset": 133376,
+   "byteLength": 192
+  },
+  {
+   "name": "h.1.ln_2.weight",
+   "shape": [
+    48
+   ],
+   "dtype": "f32",
+   "offset": 133632,
+   "byteLength": 192
+  },
+  {
+   "name": "h.1.ln_2.bias",
+   "shape": [
+    48
+   ],
+   "dtype": "f32",
+   "offset": 133888,
+   "byteLength": 192
+  },
+  {
+   "name": "h.1.mlp.c_fc.weight",
+   "shape": [
+    48,
+    80
+   ],
+   "dtype": "f32",
+   "offset": 134144,
+   "byteLength": 15360
+  },
+  {
+   "name": "h.1.mlp.c_fc.bias",
+   "shape": [
+    80
+   ],
+   "dtype": "f32",
+   "offset": 149504,
+   "byteLength": 320
+  },
+  {
+   "name": "h.1.mlp.c_proj.weight",
+   "shape": [
+    80,
+    48
+   ],
+   "dtype": "f32",
+   "offset": 150016,
+   "byteLength": 15360
+  },
+  {
+   "name": "h.1.mlp.c_proj.bias",
+   "shape": [
+    48
+   ],
+   "dtype": "f32",
+   "offset": 165376,
+   "byteLength": 192
+  },
+  {
+   "name": "ln_f.weight",
+   "shape": [
+    48
+   ],
+   "dtype": "f32",
+   "offset": 165632,
+   "byteLength": 192
+  },
+  {
+   "name": "ln_f.bias",
+   "shape": [
+    48
+   ],
+   "dtype": "f32",
+   "offset": 165888,
+   "byteLength": 192
+  }
+ ],
+ "conversion": {
+  "expectedTensors": 28,
+  "actualTensors": 28,
+  "missing": [],
+  "unexpected": [],
+  "badShapes": {},
+  "nonFinite": [],
+  "parameterCount": 41104,
+  "configParameterCount": 41104,
+  "dtype": "f32",
+  "maxAbsCastError": 0.0
+ },
+ "provenance": {
+  "source": "random",
+  "seed": 7
+ }
+}
