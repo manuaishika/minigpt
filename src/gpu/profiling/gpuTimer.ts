@@ -19,7 +19,7 @@ export class GpuTimer {
   private used = 0;
   private labels: string[] = [];
 
-  constructor(private readonly device: GPUDevice, maxPasses = 512) {
+  constructor(device: GPUDevice, maxPasses = 512) {
     this.capacity = maxPasses;
     this.querySet = device.createQuerySet({ type: 'timestamp', count: maxPasses * 2, label: 'gpu-timer' });
     this.resolveBuf = device.createBuffer({ size: maxPasses * 16, usage: GPUBufferUsage.QUERY_RESOLVE | GPUBufferUsage.COPY_SRC, label: 'gpu-timer.resolve' });

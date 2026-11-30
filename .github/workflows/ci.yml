@@ -1,0 +1,49 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  python:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install dependencies (CPU-only PyTorch)
+        run: |
+          pip install numpy regex pytest
+          pip install torch --index-url https://download.pytorch.org/whl/cpu
+      - name: Python tests (NumPy reference, tokenizer, model format, converter)
+        run: cd python && python -m pytest -q tests
+      - name: Fixtures are reproducible
+        run: |
+          cd python && python -m tests.gen_fixtures
+          git diff --exit-code -- ../public/fixtures/micro-model ../public/fixtures/ops.json
+
+  web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run test:unit
+      - run: npm run build
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Browser tests (real WGSL kernels on the SwiftShader software WebGPU adapter)
+        run: npm run test:browser
+        env:
+          CI: '1'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: browser-test-results
+          path: test-results/

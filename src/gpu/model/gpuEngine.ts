@@ -49,7 +49,6 @@ import {
   penaltyKernel,
   topkKernel,
   unfusedAttentionKernels,
-  uniformBuffer,
 } from '../kernels/kernels';
 import { PipelineCache } from '../pipelines/pipelineCache';
 import type { WeightFormat } from '../pipelines/shaderTemplate';
@@ -358,9 +357,15 @@ export class GpuEngine implements InferenceEngine {
     this.pos = 0;
   }
 
+  /** The dispatch list actually executed per forward pass (for the Architecture Explorer). */
+  planSummary(): { decode: { label: string; category: string }[]; prefill: { label: string; category: string }[] } {
+    const m = (ops: KernelDispatch[]) => ops.map((o) => ({ label: o.label, category: o.category }));
+    return { decode: m(this.decodeOps), prefill: m(this.prefillOps) };
+  }
+
   private checkAlive(): void {
-    if (this.disposed) throw new Error('engine has been disposed');
     if (this.runtime.lost) throw new DeviceLostError(`GPU device lost (${this.runtime.lostReason})`);
+    if (this.disposed) throw new Error('engine has been disposed');
   }
 
   /** Upload ids for the repetition-penalty kernel. Returns whether the kernel should run. */

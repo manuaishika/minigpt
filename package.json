@@ -16,7 +16,10 @@
     "test:python": "cd python && python -m pytest -q tests",
     "test:all": "npm run typecheck && npm run test:unit && npm run test:python && npm run build && npm run test:browser",
     "bench": "node scripts/run-benchmarks.mjs",
-    "fixtures": "cd python && python -m tests.gen_fixtures"
+    "fixtures": "cd python && python -m tests.gen_fixtures",
+    "import:gpt2": "cd python && python -m conversion.convert_gpt2 --download --src ../checkpoints/gpt2-hf --out ../public/models/gpt2 --dtype f16",
+    "train": "cd python && python -m datasets.prepare && python -m training.train --preset tiny --config default",
+    "convert": "cd python && python -m conversion.convert_checkpoint ../checkpoints/tiny-default/ckpt.pt --tokenizer datasets/cache/tokenizer.json --out ../public/models/tiny-shakespeare --dtype f32"
   },
   "dependencies": {
     "react": "18.3.1",
@@ -31,6 +34,6 @@
     "@webgpu/types": "0.1.51",
     "typescript": "5.7.2",
     "vite": "6.0.5",
-    "vitest": "2.1.8"
+    "vitest": "^3.2.4"
   }
 }

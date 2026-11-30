@@ -1,0 +1,26 @@
+{
+  "models": [
+    {
+      "id": "tiny-shakespeare",
+      "path": "models/tiny-shakespeare/",
+      "name": "tiny-shakespeare (5.3M)",
+      "description": "GPT-2 style, 4 layers, d=256, trained from scratch on Tiny Shakespeare (CPU, ~12 min). Produces Shakespeare-flavoured text; not an assistant.",
+      "kind": "trained"
+    },
+    {
+      "id": "gpt2",
+      "path": "models/gpt2/",
+      "name": "GPT-2 small (124M, f16) \u2014 optional",
+      "description": "OpenAI GPT-2 small imported from Hugging Face and validated against transformers (EXPERIMENTAL in this engine). Not bundled (249 MB): run `npm run import:gpt2` first. Needs ~0.4 GB of GPU memory.",
+      "kind": "trained",
+      "optional": true
+    },
+    {
+      "id": "micro-test",
+      "path": "fixtures/micro-model/",
+      "name": "micro-test (random weights)",
+      "description": "Random weights with odd dimensions, used for numerical tests only. Has no tokenizer and produces no meaningful text.",
+      "kind": "test"
+    }
+  ]
+}

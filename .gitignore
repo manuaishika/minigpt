@@ -13,3 +13,4 @@ runs/
 checkpoints/
 .vite/
 .DS_Store
+public/models/gpt2/
