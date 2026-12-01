@@ -31,6 +31,11 @@ export function HardwarePage() {
 
   return (
     <div className="page">
+      <section>
+        <div className="eyebrow">Hardware</div>
+        <h1 className="display">The adapter, its limits, and a <i>proof</i> it computes correctly.</h1>
+        <p className="lede">Capabilities are queried at runtime, never hard-coded. The self-test runs every kernel and the full model on this GPU and compares against CPU / NumPy references.</p>
+      </section>
       <div className="grid cols-2">
         <div className="card">
           <h2>GPU adapter</h2>

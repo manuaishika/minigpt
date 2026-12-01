@@ -59,6 +59,11 @@ export function PerformancePage() {
   const maxCat = Math.max(...(profile?.categories.map((c) => c.ms) ?? [1]));
   return (
     <div className="page">
+      <section>
+        <div className="eyebrow">Performance</div>
+        <h1 className="display">Where the <i>milliseconds</i> go.</h1>
+        <p className="lede">Live measurements from your last generation, the GPU memory the engine allocated, and a per-dispatch timestamp profile of a single decode step.</p>
+      </section>
       <div className="banner info small">
         Figures below are measured on this machine during your last generation. “GPU time” comes from WebGPU timestamp queries and is only shown when the device
         supports them; wall-clock figures include JavaScript, command submission and readback and are never presented as pure GPU time.

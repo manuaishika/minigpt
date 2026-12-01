@@ -32,8 +32,8 @@ _Date: 2026-11-30. Build environment: Linux cloud container (4 vCPU, 16 GB RAM),
 | suite | tests | result |
 |---|---|---|
 | pytest | 16 | **16 passed** |
-| Vitest | 43 | **43 passed** |
-| Playwright | 17 | **17 passed** |
+| Vitest | 47 | **47 passed** |
+| Playwright | 19 | **19 passed** |
 | — of which GPU self-test checks | 81 | **80 passed, 0 failed, 1 unsupported** (native f16: adapter lacks `shader-f16`) |
 | TypeScript typecheck | — | clean |
 | Production build | — | succeeds |

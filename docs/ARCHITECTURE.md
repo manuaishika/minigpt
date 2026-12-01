@@ -93,7 +93,15 @@ Both backends implement `InferenceEngine` (`src/core/engine.ts`):
 
 ## UI
 
-Six pages: Playground (streaming generation, sampling controls, stop/clear),
+Boot never blocks on tuning: the engine starts with cached (or default)
+kernel configurations, shows a live boot log with download progress, and the
+autotuner runs in the background, hot-swapping the engine between
+generations when it finishes.
+
+Seven pages: Studio (streaming generation with per-token probability heat, a
+token inspector fed by the GPU top-k readback, live latency/entropy charts),
+Interpret (attention maps for every layer/head and a logit lens, computed by
+the CPU reference engine via `src/cpu/reference/interp.ts`),
 Hardware (adapter info, features, limits, runtime log, GPU self-test),
 Performance (live stats, memory breakdown, per-kernel GPU profile), Benchmark
 Lab (suites + JSON/CSV export), Architecture (data-flow diagram, KV cache

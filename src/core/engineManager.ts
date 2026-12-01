@@ -10,9 +10,9 @@
 import { CpuEngine } from '../cpu/reference/cpuEngine';
 import { GpuEngine, type GpuEngineOptions } from '../gpu/model/gpuEngine';
 import { type CapabilityReport, GpuRuntime, type RuntimeOptions, unavailableReport } from '../gpu/runtime/gpuRuntime';
-import { type TuneResult, autotune } from '../gpu/tuning/autotune';
+import { type TuneResult, autotune, cachedTune } from '../gpu/tuning/autotune';
 import type { InferenceEngine } from './engine';
-import type { LoadedModel } from './model/modelFormat';
+import { type LoadedModel, loadModelFromUrl } from './model/modelFormat';
 import { ByteBPETokenizer, type TokenizerJson } from './tokenizer/bpe';
 
 export type ManagerStatus = 'idle' | 'initializing' | 'loading' | 'ready' | 'recovering' | 'error';
@@ -28,12 +28,17 @@ export interface ManagerState {
   error: string | null;
   deviceLostCount: number;
   tuning: TuneResult | null;
+  /** Kernel autotuning state: off, running in the background, or which source the active config came from. */
+  tuningStatus: 'off' | 'running' | 'cached' | 'measured' | 'defaults' | 'failed';
+  tuningProgress: number | null;
+  /** Boot / load progress shown while no engine is ready. */
+  boot: { phase: string; progress: number | null } | null;
   log: string[];
 }
 
 export class EngineManager {
   state: ManagerState = {
-    status: 'idle', capability: null, backend: null, fallbackReason: null, model: null, engine: null, tokenizer: null, error: null, deviceLostCount: 0, tuning: null, log: [],
+    status: 'idle', capability: null, backend: null, fallbackReason: null, model: null, engine: null, tokenizer: null, error: null, deviceLostCount: 0, tuning: null, tuningStatus: 'off', tuningProgress: null, boot: null, log: [],
   };
   runtime: GpuRuntime | null = null;
   gpuOptions: Partial<GpuEngineOptions> = {};
@@ -42,6 +47,11 @@ export class EngineManager {
   runtimeOptions: RuntimeOptions = {};
   /** Tokens currently held in the engine KV cache (for prefix reuse). */
   cache = { tokens: [] as number[] };
+  /** Set by the UI while a generation runs; engine hot-swaps wait for it to clear. */
+  busy = false;
+  /** Resolves when background autotuning (if any) has finished and been applied. */
+  tuningDone: Promise<void> = Promise.resolve();
+  private loadSeq = 0;
   private listeners = new Set<(s: ManagerState) => void>();
 
   subscribe(fn: (s: ManagerState) => void): () => void {
@@ -74,8 +84,25 @@ export class EngineManager {
     }
   }
 
+  /** Download a model (with progress in `state.boot`) and load it. */
+  async loadUrl(url: string, prefer: 'webgpu' | 'cpu' = 'webgpu'): Promise<void> {
+    this.set({ boot: { phase: 'Downloading model', progress: 0 } }, `fetching ${url}`);
+    try {
+      const model = await loadModelFromUrl(url, (p) => {
+        if (p.phase === 'weights') this.set({ boot: { phase: `Downloading weights · ${(p.total / 2 ** 20).toFixed(1)} MiB`, progress: p.loaded / p.total } });
+        else if (p.phase === 'tokenizer') this.set({ boot: { phase: 'Loading tokenizer', progress: null } });
+      });
+      this.set({}, `downloaded ${model.manifest.name}: ${(model.manifest.weights.byteLength / 2 ** 20).toFixed(1)} MiB`);
+      await this.load(model, prefer);
+    } catch (e) {
+      this.set({ boot: null, status: 'error', error: `model load failed: ${(e as Error).message}` });
+      throw e;
+    }
+  }
+
   async load(model: LoadedModel, prefer: 'webgpu' | 'cpu' = 'webgpu'): Promise<void> {
     this.unload();
+    const seq = ++this.loadSeq;
     this.set({ status: 'loading', model, error: null }, `loading model ${model.manifest.name} (${prefer})`);
     let tokenizer: ByteBPETokenizer | null = null;
     try {
@@ -85,11 +112,16 @@ export class EngineManager {
       throw e;
     }
     if (prefer === 'webgpu') {
+      this.set({ boot: { phase: 'Acquiring WebGPU device', progress: null } });
       const rt = await this.initGpu();
       if (rt) {
         try {
-          const engine = await GpuEngine.create(rt, model, await this.tunedOptions(rt, model));
-          this.set({ status: 'ready', engine, backend: 'webgpu', fallbackReason: null, tokenizer }, `GPU engine ready: ${engine.description}`);
+          this.set({ boot: { phase: 'Uploading weights · compiling WGSL pipelines', progress: null } });
+          const t0 = performance.now();
+          const { options, needsTuning } = this.startupOptions(rt, model);
+          const engine = await GpuEngine.create(rt, model, options);
+          this.set({ status: 'ready', engine, backend: 'webgpu', fallbackReason: null, tokenizer, boot: null }, `GPU engine ready in ${(performance.now() - t0).toFixed(0)} ms: ${engine.description}`);
+          if (needsTuning) this.tuningDone = this.backgroundTune(rt, model, seq);
           return;
         } catch (e) {
           this.set({}, `GPU engine creation failed: ${(e as Error).message}`);
@@ -101,28 +133,64 @@ export class EngineManager {
     return this.useCpu(model, tokenizer, null);
   }
 
-  private async tunedOptions(rt: GpuRuntime, model: LoadedModel): Promise<Partial<GpuEngineOptions>> {
+  private applyTune(t: TuneResult): Partial<GpuEngineOptions> {
+    const tuned: Partial<GpuEngineOptions> = { ...this.gpuOptions, matvec: t.matvec, matvecBT: t.matvecBT, tiled: t.tiled };
+    if ((this.gpuOptions.matmul ?? 'auto') === 'auto') tuned.autoKernels = t.kernels;
+    return tuned;
+  }
+
+  private describeTune(t: TuneResult): string {
+    return `kernels decode=${t.kernels.decode} lm_head=${t.kernels.lmHead} prefill=${t.kernels.prefill}; matvec ${t.matvec.WG_X}x${t.matvec.WG_Y}, lm_head ${t.matvecBT.WG_X}x${t.matvecBT.WG_Y}, tiled ${t.tiled.WG_X}x${t.tiled.WG_Y} r${t.tiled.TM}x${t.tiled.TN} bk${t.tiled.BK}`;
+  }
+
+  /** Options for the first engine: cached tuning if available, otherwise defaults (tuning then runs in the background). */
+  private startupOptions(rt: GpuRuntime, model: LoadedModel): { options: Partial<GpuEngineOptions>; needsTuning: boolean } {
     if (!this.autotune) {
-      this.set({ tuning: null });
-      return this.gpuOptions;
+      this.set({ tuning: null, tuningStatus: 'off' });
+      return { options: this.gpuOptions, needsTuning: false };
     }
-    const format = this.gpuOptions.weightFormat ?? 'f32';
-    this.set({}, 'autotuning kernel configurations on this GPU…');
+    const hit = cachedTune(rt, model.config, this.gpuOptions.weightFormat ?? 'f32');
+    if (hit) {
+      this.set({ tuning: hit, tuningStatus: 'cached' }, `autotune (cached for this GPU): ${this.describeTune(hit)}`);
+      return { options: this.applyTune(hit), needsTuning: false };
+    }
+    this.set({ tuning: null, tuningStatus: 'defaults' }, 'no cached kernel tuning for this GPU: starting with defaults, tuning in background');
+    return { options: this.gpuOptions, needsTuning: true };
+  }
+
+  /** Measure kernel configs while the default engine is usable, then hot-swap when no generation is running. */
+  private async backgroundTune(rt: GpuRuntime, model: LoadedModel, seq: number): Promise<void> {
+    this.set({ tuningStatus: 'running', tuningProgress: 0 }, 'autotuning kernel configurations on this GPU (background)…');
+    let t: TuneResult;
     try {
-      const t = await autotune(rt, model.config, format, { onProgress: (m) => this.set({}, `autotune: ${m}`) });
-      this.set({ tuning: t }, `autotune ${t.fromCache ? '(cached)' : `(${t.measurements.length} configs measured, ${t.timing})`}: kernels decode=${t.kernels.decode} lm_head=${t.kernels.lmHead} prefill=${t.kernels.prefill}; matvec ${t.matvec.WG_X}x${t.matvec.WG_Y}, lm_head ${t.matvecBT.WG_X}x${t.matvecBT.WG_Y}, tiled ${t.tiled.WG_X}x${t.tiled.WG_Y} r${t.tiled.TM}x${t.tiled.TN} bk${t.tiled.BK}`);
-      const tuned: Partial<GpuEngineOptions> = { ...this.gpuOptions, matvec: t.matvec, matvecBT: t.matvecBT, tiled: t.tiled };
-      if ((this.gpuOptions.matmul ?? 'auto') === 'auto') tuned.autoKernels = t.kernels;
-      return tuned;
+      t = await autotune(rt, model.config, this.gpuOptions.weightFormat ?? 'f32', {
+        onProgress: (m) => this.set({}, `autotune: ${m}`),
+        onStep: (d, n) => this.set({ tuningProgress: d / n }),
+      });
     } catch (e) {
-      this.set({ tuning: null }, `autotune failed, using defaults: ${(e as Error).message}`);
-      return this.gpuOptions;
+      this.set({ tuningStatus: 'failed', tuningProgress: null }, `autotune failed, keeping defaults: ${(e as Error).message}`);
+      return;
+    }
+    while (this.busy) await new Promise((r) => setTimeout(r, 100));
+    if (seq !== this.loadSeq || this.state.backend !== 'webgpu' || rt !== this.runtime) return; // model changed meanwhile
+    try {
+      const engine = await GpuEngine.create(rt, model, this.applyTune(t));
+      while (this.busy) await new Promise((r) => setTimeout(r, 100));
+      if (seq !== this.loadSeq) {
+        engine.dispose();
+        return;
+      }
+      this.state.engine?.dispose();
+      this.cache.tokens = [];
+      this.set({ engine, tuning: t, tuningStatus: 'measured', tuningProgress: null }, `autotune (${t.measurements.length} configs measured, ${t.timing}) applied: ${this.describeTune(t)}`);
+    } catch (e) {
+      this.set({ tuningStatus: 'failed', tuningProgress: null }, `tuned engine creation failed, keeping defaults: ${(e as Error).message}`);
     }
   }
 
   private useCpu(model: LoadedModel, tokenizer: ByteBPETokenizer | null, fallbackReason: string | null): void {
     const engine = new CpuEngine(model);
-    this.set({ status: 'ready', engine, backend: 'cpu', fallbackReason, tokenizer }, fallbackReason ? `CPU FALLBACK active: ${fallbackReason}` : 'CPU engine selected');
+    this.set({ status: 'ready', engine, backend: 'cpu', fallbackReason, tokenizer, boot: null, tuningStatus: 'off' }, fallbackReason ? `CPU FALLBACK active: ${fallbackReason}` : 'CPU engine selected');
   }
 
   /** Rebuild the current engine (e.g. after changing GPU options). */
@@ -144,7 +212,7 @@ export class EngineManager {
     try {
       const nrt = await this.initGpu();
       if (!nrt) throw new Error(this.state.capability?.reason ?? 'no adapter');
-      const engine = await GpuEngine.create(nrt, this.state.model, await this.tunedOptions(nrt, this.state.model));
+      const engine = await GpuEngine.create(nrt, this.state.model, this.startupOptions(nrt, this.state.model).options);
       this.set({ status: 'ready', engine, backend: 'webgpu', fallbackReason: null }, 'GPU recovered after device loss');
     } catch (e) {
       this.useCpu(this.state.model, this.state.tokenizer, `GPU device lost and recovery failed: ${(e as Error).message}`);
@@ -152,6 +220,7 @@ export class EngineManager {
   }
 
   unload(): void {
+    this.loadSeq++;
     this.state.engine?.dispose();
     this.cache.tokens = [];
     this.set({ engine: null, backend: null, model: null, tokenizer: null, fallbackReason: null, status: 'idle' }, this.state.model ? `unloaded ${this.state.model.manifest.name}` : undefined);

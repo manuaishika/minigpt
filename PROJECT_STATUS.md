@@ -16,14 +16,14 @@ _Last updated: 2026-11-30_
 | 6 | Generation & KV cache | ✅ done | prefill/decode, prefix reuse, sampling, cancellation; KV equivalence tests pass |
 | 7 | Model pipeline | ✅ done | BPE + training (5.3M model, val loss 5.035) + converter; GPT-2 importer validated vs `transformers` |
 | 8 | Performance engineering | ✅ done (on SwiftShader) | autotuner, profiling, f16/int8, benchmark suite; Iris Xe numbers pending |
-| 9 | User interface | ✅ done | 6 pages; UI Playwright tests |
+| 9 | User interface | ✅ done | 7 pages incl. Inference Studio (token probabilities) and Interpret (attention, logit lens); UI Playwright tests |
 | 10 | Release preparation | ✅ done | docs, CI, README, final report |
 
 ## Current test results (build container, SwiftShader WebGPU adapter)
 
 * pytest: 16 passed
-* Vitest: 43 passed
-* Playwright: 17 passed (incl. autotune and GPT-2 on GPU); GPU self-test 80 pass / 0 fail / 1 unsupported (`shader-f16`)
+* Vitest: 47 passed
+* Playwright: 19 passed (incl. autotune, GPT-2 on GPU, Studio inspector and Interpret UI); GPU self-test 80 pass / 0 fail / 1 unsupported (`shader-f16`)
 * `npm run build`: succeeds
 
 ## Blockers / not verified

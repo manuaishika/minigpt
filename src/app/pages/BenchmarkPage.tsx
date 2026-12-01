@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 import { type BenchResult, type BenchmarkReport, reportToCsv, runBenchmarkSuite } from '../../benchmark/suite';
+import { BarChart } from '../components/BarChart';
 import { download, fmtMs, manager, useManager } from '../hooks/store';
 
 const SUITES: { id: BenchResult['suite']; label: string }[] = [
@@ -33,6 +34,38 @@ function Table({ rows }: { rows: BenchResult[] }) {
   );
 }
 
+function ModelCharts({ report }: { report: BenchmarkReport }) {
+  const model = report.results.filter((r) => r.suite === 'model');
+  if (!model.length) return null;
+  const decode = model.filter((r) => r.name.startsWith('decode (KV cache)'));
+  const prefill = model.filter((r) => r.name.startsWith('prefill 128'));
+  const nocache = model.filter((r) => r.name.startsWith('decode (no KV'));
+  const best = Math.max(...decode.map((r) => r.derived?.tokensPerSecond ?? 0));
+  const tone = (r: BenchResult, v: number, b: number) => (r.backend === 'cpu' ? 'cpu' : v === b ? 'best' : 'gpu') as 'cpu' | 'gpu' | 'best';
+  return (
+    <div className="grid cols-2">
+      <div className="card" data-testid="bench-chart">
+        <h2>Decode throughput <span className="sub">tokens/s with KV cache, higher is better</span></h2>
+        <BarChart unit="tok/s" rows={decode.map((r) => ({ label: String(r.params.engine), value: r.derived?.tokensPerSecond ?? 0, tone: tone(r, r.derived?.tokensPerSecond ?? 0, best) }))} />
+      </div>
+      <div className="card">
+        <h2>KV cache speed-up <span className="sub">recompute-everything time ÷ cached decode time</span></h2>
+        <BarChart unit="×" rows={nocache.map((r) => ({ label: String(r.params.engine), value: r.derived?.kvCacheSpeedup ?? 0, tone: r.backend === 'cpu' ? 'cpu' : 'gpu' }))} />
+      </div>
+      {prefill.length > 0 && (
+        <div className="card">
+          <h2>Prefill latency <span className="sub">128-token prompt, lower is better</span></h2>
+          <BarChart unit="ms" format={(v) => v.toFixed(0)} rows={prefill.map((r) => ({ label: String(r.params.engine), value: r.wall.median, tone: r.backend === 'cpu' ? 'cpu' : 'gpu' }))} />
+        </div>
+      )}
+      <div className="card">
+        <h2>Memory <span className="sub">engine allocations during decode</span></h2>
+        <BarChart unit="MiB" rows={decode.map((r) => ({ label: String(r.params.engine), value: r.derived?.memoryMiB ?? 0, tone: r.backend === 'cpu' ? 'cpu' : 'gpu' }))} />
+      </div>
+    </div>
+  );
+}
+
 export function BenchmarkPage() {
   const s = useManager();
   const [quick, setQuick] = useState(true);
@@ -42,6 +75,19 @@ export function BenchmarkPage() {
   const [running, setRunning] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const abort = useRef<AbortController | null>(null);
+  const [recorded, setRecorded] = useState<string | null>(null);
+
+  async function showRecorded(file: string) {
+    setError(null);
+    try {
+      const r = await fetch(`./benchmarks/${file}`);
+      if (!r.ok) throw new Error(`HTTP ${r.status}`);
+      setReport(await r.json());
+      setRecorded(file);
+    } catch (e) {
+      setError(`could not load recorded results: ${(e as Error).message}`);
+    }
+  }
 
   async function run() {
     if (!s.model) return;
@@ -49,6 +95,7 @@ export function BenchmarkPage() {
     setError(null);
     setLog([]);
     setReport(null);
+    setRecorded(null);
     abort.current = new AbortController();
     try {
       const rt = await manager.initGpu();
@@ -64,6 +111,11 @@ export function BenchmarkPage() {
 
   return (
     <div className="page">
+      <section>
+        <div className="eyebrow">Benchmark lab</div>
+        <h1 className="display">Measured on <i>this</i> device, not assumed.</h1>
+        <p className="lede">Kernel micro-benchmarks and end-to-end prefill / decode across CPU, baseline and optimised GPU plans, FP32/FP16/INT8 weights and KV cache on/off. Medians after warm-up; GPU time from timestamp queries.</p>
+      </section>
       <div className="card">
         <h2>Benchmark Lab <span className="sub">all figures measured live on this device; nothing is estimated</span></h2>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
@@ -80,6 +132,9 @@ export function BenchmarkPage() {
         <div className="row" style={{ marginTop: 12 }}>
           <button className="btn primary" disabled={running || !s.model} onClick={() => void run()} data-testid="run-bench">{running ? 'Running…' : 'Run benchmarks'}</button>
           <button className="btn danger" disabled={!running} onClick={() => abort.current?.abort()}>Stop</button>
+          <span className="faint small">or view recorded runs:</span>
+          <button className="btn small ghost" disabled={running} onClick={() => void showRecorded('swiftshader-model.json')} data-testid="recorded-model">end-to-end (incl. autotuned)</button>
+          <button className="btn small ghost" disabled={running} onClick={() => void showRecorded('swiftshader-full.json')}>full suite</button>
           {report && (
             <>
               <button className="btn" onClick={() => download('iris-gpt-benchmark.json', JSON.stringify(report, null, 1), 'application/json')}>Export JSON</button>
@@ -94,6 +149,13 @@ export function BenchmarkPage() {
         {error && <div className="banner err">{error}</div>}
         {log.length > 0 && <pre className="log" data-testid="bench-log">{log.join('\n')}</pre>}
       </div>
+      {report && recorded && (
+        <div className="banner warn small" data-testid="recorded-banner">
+          Showing a <b>recorded</b> run ({recorded}) from the project's build container on <b>{String((report.device.adapter as { architecture?: string } | null)?.architecture ?? 'unknown')}</b>{' '}
+          ({String((report.device.adapter as { description?: string } | null)?.description ?? '')}), a software WebGPU adapter that emulates a GPU on the CPU — {report.generatedAt.slice(0, 10)}. Not your hardware: press <i>Run benchmarks</i> to measure this device.
+        </div>
+      )}
+      {report && <ModelCharts report={report} />}
       {report && (['model', 'matmul', 'attention', 'kernel-profile'] as const).map((suite) => {
         const rows = report.results.filter((r) => r.suite === suite);
         return rows.length ? (

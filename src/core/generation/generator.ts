@@ -24,11 +24,54 @@ export interface GenerateOptions {
   /** Strings that end generation (checked on decoded output). */
   stopStrings?: string[];
   signal?: AbortSignal;
-  onToken?: (e: { id: number; text: string; index: number }) => void;
+  onToken?: (e: TokenEvent) => void;
+  /**
+   * If > 0, report the top-N candidates for every generated token. In greedy
+   * mode this switches the GPU readback from argmax to top-N (the first
+   * candidate is the argmax with identical tie-breaking), so the token choice
+   * is unchanged.
+   */
+  captureCandidates?: number;
   /** Mutable record of the tokens currently in the engine's KV cache. */
   cache?: { tokens: number[] };
   /** Max top-k the engine can do on-device (GpuEngine.options.maxTopK). */
   deviceTopKLimit?: number;
+}
+
+export interface TokenCandidate {
+  id: number;
+  /** Probability at the sampling temperature (T=1 for greedy). Renormalised over the candidate set unless `exact`. */
+  prob: number;
+  logit: number;
+}
+
+export interface TokenEvent {
+  id: number;
+  text: string;
+  index: number;
+  /** Absolute position of the token in the sequence. */
+  position: number;
+  candidates?: TokenCandidate[];
+  /** Probability of the chosen token (same normalisation as candidates). */
+  prob?: number;
+  /** Entropy (nats) of the candidate distribution. */
+  entropy?: number;
+  /** True when probabilities come from the full vocabulary softmax, false when renormalised over top-k. */
+  exact?: boolean;
+  wallMs: number;
+  gpuMs?: number;
+}
+
+/** Softmax over candidate logits at temperature t; returns probs and entropy. */
+export function candidateDistribution(logits: ArrayLike<number>, t: number): { probs: number[]; entropy: number } {
+  const temp = t > 0 ? t : 1;
+  let m = -Infinity;
+  for (let i = 0; i < logits.length; i++) m = Math.max(m, logits[i] / temp);
+  const e = Array.from(logits, (l) => Math.exp(l / temp - m));
+  const z = e.reduce((a, b) => a + b, 0);
+  const probs = e.map((x) => x / z);
+  const entropy = -probs.reduce((a, p) => a + (p > 0 ? p * Math.log(p) : 0), 0);
+  return { probs, entropy };
 }
 
 export type StopReason = 'length' | 'stop-token' | 'stop-string' | 'cancelled' | 'context';
@@ -91,8 +134,11 @@ export async function generate(engine: InferenceEngine, tok: ByteBPETokenizer, p
   const rng = createRng(s.seed);
   const seen = new Set(promptIds);
   const mode: Readback['kind'] = s.temperature <= 0 ? 'argmax' : s.topK >= 1 && s.topK <= limit ? 'topk' : 'logits';
+  const capture = Math.min(opts.captureCandidates ?? 0, Math.max(1, limit), engine.config.vocabSize);
+  const greedyTopK = mode === 'argmax' && capture > 0;
   const readback = (): Readback => {
     const penalty = s.repetitionPenalty !== 1 ? { penalty: s.repetitionPenalty, penaltyTokens: [...seen] } : {};
+    if (greedyTopK) return { kind: 'topk', k: capture, ...penalty };
     return mode === 'argmax' ? { kind: 'argmax', ...penalty } : mode === 'topk' ? { kind: 'topk', k: s.topK, ...penalty } : { kind: 'logits' };
   };
 
@@ -129,6 +175,7 @@ export async function generate(engine: InferenceEngine, tok: ByteBPETokenizer, p
     if (r.timings.gpuMs !== undefined) gpuMs = (gpuMs ?? 0) + r.timings.gpuMs;
     let next: number;
     if (r.argmax !== undefined) next = r.argmax;
+    else if (greedyTopK && r.topk) next = r.topk.ids[0];
     else if (r.topk) next = sampleFromCandidates({ ids: r.topk.ids, logits: r.topk.logits }, s, rng, seen, true);
     else next = sampleFromLogits(r.logits!, s, rng, s.repetitionPenalty !== 1 ? seen : undefined);
     if (i === 0) {
@@ -144,7 +191,37 @@ export async function generate(engine: InferenceEngine, tok: ByteBPETokenizer, p
     seen.add(next);
     const piece = dec.push(next);
     text += piece;
-    opts.onToken?.({ id: next, text: piece, index: i });
+    const ev: TokenEvent = { id: next, text: piece, index: i, position: engine.position, wallMs: r.timings.wallMs, gpuMs: r.timings.gpuMs };
+    if (capture > 0) {
+      let ids: number[];
+      let lg: number[];
+      let exact = false;
+      if (r.topk) {
+        ids = Array.from(r.topk.ids);
+        lg = Array.from(r.topk.logits);
+      } else if (r.logits) {
+        const order = Array.from(r.logits.keys()).sort((a, b) => r.logits![b] - r.logits![a]).slice(0, capture);
+        ids = order;
+        lg = order.map((k) => r.logits![k]);
+        const full = candidateDistribution(r.logits, s.temperature);
+        exact = true;
+        ev.entropy = full.entropy;
+        ev.candidates = ids.map((id, k) => ({ id, logit: lg[k], prob: full.probs[id] }));
+        ev.prob = full.probs[next];
+      } else {
+        ids = [next];
+        lg = [0];
+      }
+      if (!exact) {
+        const d = candidateDistribution(lg, s.temperature);
+        ev.entropy = d.entropy;
+        ev.candidates = ids.slice(0, capture).map((id, k) => ({ id, logit: lg[k], prob: d.probs[k] }));
+        const j = ids.indexOf(next);
+        ev.prob = j >= 0 ? d.probs[j] : undefined;
+      }
+      ev.exact = exact;
+    }
+    opts.onToken?.(ev);
     if (opts.stopStrings?.some((ss) => ss && text.includes(ss))) {
       stopReason = 'stop-string';
       break;

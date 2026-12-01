@@ -96,7 +96,11 @@ export function softmaxRows(x: Float32Array, rows: number, cols: number, out = n
  * q: [Tq, hd] for absolute positions pos0..pos0+Tq-1; k, v: [Tk, hd] (Tk >= pos0+Tq).
  * Query i attends keys 0..pos0+i.
  */
-export function attentionHead(q: Float32Array, k: Float32Array, v: Float32Array, Tq: number, hd: number, pos0: number, out = new Float32Array(Tq * hd)): Float32Array {
+export function attentionHead(
+  q: Float32Array, k: Float32Array, v: Float32Array, Tq: number, hd: number, pos0: number, out = new Float32Array(Tq * hd),
+  /** Optional capture of attention probabilities: row i written at probs[(rowOffset + i) * probStride + j]. */
+  probs?: { data: Float32Array; stride: number; rowOffset: number },
+): Float32Array {
   const sc = 1 / Math.sqrt(hd);
   const scores = new Float64Array(pos0 + Tq);
   for (let i = 0; i < Tq; i++) {
@@ -113,6 +117,7 @@ export function attentionHead(q: Float32Array, k: Float32Array, v: Float32Array,
       scores[j] = Math.exp(scores[j] - m);
       sum += scores[j];
     }
+    if (probs) for (let j = 0; j < n; j++) probs.data[(probs.rowOffset + i) * probs.stride + j] = scores[j] / sum;
     for (let d = 0; d < hd; d++) {
       let acc = 0;
       for (let j = 0; j < n; j++) acc += scores[j] * v[j * hd + d];

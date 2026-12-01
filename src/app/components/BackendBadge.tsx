@@ -3,9 +3,9 @@ import { useManager } from '../hooks/store';
 /** Always shows which backend is *actually* executing the model. */
 export function BackendBadge() {
   const s = useManager();
-  let cls = 'muted';
+  let cls = '';
   let text = 'NO ENGINE';
-  if (s.status === 'initializing' || s.status === 'loading') text = s.status.toUpperCase() + '…';
+  if (s.status === 'initializing' || s.status === 'loading' || s.boot) text = 'BOOTING';
   else if (s.status === 'recovering') {
     cls = 'err';
     text = 'GPU LOST · RECOVERING';
@@ -17,7 +17,7 @@ export function BackendBadge() {
     text = s.fallbackReason ? 'CPU FALLBACK' : 'CPU (selected)';
   }
   return (
-    <span className={`badge ${cls}`} data-testid="backend-badge" data-backend={s.backend ?? 'none'} title={s.fallbackReason ?? undefined}>
+    <span className={`badge ${cls}`} data-testid="backend-badge" data-backend={s.backend ?? 'none'} title={s.fallbackReason ?? s.engine?.description}>
       <span className="dot" />
       {text}
     </span>

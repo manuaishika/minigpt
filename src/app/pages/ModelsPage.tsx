@@ -43,6 +43,11 @@ export function ModelsPage() {
   const est = m ? estimateGpuMemory(m.config, eff) : null;
   return (
     <div className="page">
+      <section>
+        <div className="eyebrow">Models</div>
+        <h1 className="display">Weights, formats and <i>engine configuration</i>.</h1>
+        <p className="lede">Load bundled or local models, inspect their metadata and memory footprint, and rebuild the engine with different numerical formats and kernel strategies.</p>
+      </section>
       {error && <div className="banner err">{error}</div>}
       <div className="grid cols-2">
         <div className="card">

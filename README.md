@@ -4,7 +4,16 @@
 
 No inference libraries: every operation of the forward pass — embedding, LayerNorm, the matrix multiplications, causal attention over a KV cache, GELU, the LM head and token selection — is a hand-written WGSL compute shader in [`shaders/`](shaders). A NumPy implementation is the correctness oracle; every kernel and the full model are checked against it.
 
-![Playground](docs/img/playground.png)
+![Inference Studio: generated tokens tinted by surprisal, with the GPU's top-k alternatives for the selected token](docs/img/playground.png)
+
+## What you can see in the app
+
+* **Inference Studio** — a base-model document editor. Every generated token is tinted by its surprisal (or the model's entropy); hover one to see the candidates the GPU top-k kernel returned, their probabilities, and that token's wall/GPU latency. Live per-token latency, surprisal and entropy charts, and a KV-cache occupancy map.
+* **Interpret** — attention maps for all layers × heads (the most focused head is picked automatically), attention of any token over its context, and a logit lens over the residual stream.
+* **Live telemetry strip** — device, decode tok/s, GPU ms/token, KV-cache fill, memory, weight format and kernel-tuning state, on every page.
+* **Benchmark Lab**, **Hardware** (with the GPU self-test), **Performance** (per-kernel timestamp profile), **Architecture** (the engine's real dispatch list) and **Models**.
+
+![Interpret: attention from a selected token, attention matrices for all heads, and a logit lens](docs/img/interpret.png)
 
 ## Highlights
 
@@ -58,8 +67,8 @@ npm run test:all        # typecheck, Vitest, pytest, production build, Playwrigh
 | suite | count | what |
 |---|---|---|
 | pytest (`python/tests`) | 16 | NumPy reference ops & model vs PyTorch, KV cache, tokenizer, model format validation |
-| Vitest (`tests/unit`) | 43 | TS CPU reference vs NumPy fixtures, Python↔TS tokenizer parity, manifest validation, f16 conversion, sampling |
-| Playwright (`tests/browser`) | 17 | GPU self-test (81 checks), WebGPU init, generation, KV-cache reuse, cancellation, context limit, device loss, budgets, invalid models, missing features, autotuner, UI, CPU fallback, GPT-2 |
+| Vitest (`tests/unit`) | 47 | TS CPU reference vs NumPy fixtures, Python↔TS tokenizer parity, manifest validation, f16 conversion, sampling, interpretability probes |
+| Playwright (`tests/browser`) | 19 | GPU self-test (81 checks), WebGPU init, generation, KV-cache reuse, cancellation, context limit, device loss, budgets, invalid models, missing features, autotuner, UI, CPU fallback, GPT-2 |
 
 Browser tests run real WGSL through WebGPU. By default they use Chromium's SwiftShader adapter so they work in CI; set `IRIS_GPU=hardware` to run them on your GPU.
 

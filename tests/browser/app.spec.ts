@@ -70,3 +70,28 @@ test('model manager shows metadata and can unload / reload on CPU', async ({ pag
   await page.getByTestId('load-tiny-shakespeare').click();
   await expect(page.getByTestId('backend-badge')).toContainText('CPU (selected)', { timeout: 60_000 });
 });
+
+test('studio exposes per-token candidates and the interpret page renders attention and the logit lens', async ({ page }) => {
+  await page.goto('/?autotune=0');
+  await expect(page.getByTestId('backend-badge')).toHaveAttribute('data-backend', 'webgpu', { timeout: 60_000 });
+  await page.getByTestId('temperature').fill('0');
+  await page.getByTestId('max-tokens').fill('12');
+  await page.getByTestId('generate').click();
+  await expect(page.getByTestId('gen-stats')).toBeVisible({ timeout: 120_000 });
+  await page.locator('.tok').nth(3).click();
+  const insp = page.getByTestId('inspector');
+  await expect(insp).toContainText('probability');
+  await expect(insp.locator('.cand .lbl')).toHaveCount(10);
+  await expect(insp.locator('.cand .lbl.chosen')).toHaveCount(1);
+  await page.getByTestId('nav-interpret').click();
+  await expect(page.getByTestId('logit-lens')).toBeVisible({ timeout: 60_000 });
+  await expect(page.getByTestId('logit-lens').locator('tbody tr')).toHaveCount(5); // embedding + 4 layers
+  await expect(page.getByTestId('attn-matrix').locator('canvas')).toBeVisible();
+});
+
+test('benchmark lab shows recorded runs, clearly labelled', async ({ page }) => {
+  await page.goto('/?autotune=0#bench');
+  await page.getByTestId('recorded-model').click();
+  await expect(page.getByTestId('recorded-banner')).toContainText('recorded');
+  await expect(page.getByTestId('bench-chart')).toContainText('tok/s');
+});

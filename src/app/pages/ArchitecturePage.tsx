@@ -31,6 +31,11 @@ export function ArchitecturePage() {
 
   return (
     <div className="page">
+      <section>
+        <div className="eyebrow">Architecture</div>
+        <h1 className="display">A decoder-only Transformer, <i>dispatch by dispatch</i>.</h1>
+        <p className="lede">Data flow and tensor shapes of the loaded model, how the KV cache turns decoding into matrix–vector products, and the exact list of compute dispatches the engine records per token.</p>
+      </section>
       <div className="grid cols-2">
         <div className="card">
           <h2>Transformer data flow <span className="sub">shapes for a pass over T new tokens</span></h2>

@@ -1,0 +1,1184 @@
+{
+ "generatedAt": "2026-11-30T16:49:34.456Z",
+ "methodology": "warm-up iterations discarded; median/mean/p95(n>=20)/std reported; gpu = timestamp-query time (if supported), wall = host-measured time incl. submit/readback",
+ "device": {
+  "adapter": {
+   "vendor": "google",
+   "architecture": "swiftshader",
+   "device": "0xc0de",
+   "description": "SwiftShader Device (Subzero)",
+   "isFallbackAdapter": true,
+   "subgroupMinSize": 4,
+   "subgroupMaxSize": 4
+  },
+  "enabledFeatures": [
+   "core-features-and-limits",
+   "subgroups",
+   "timestamp-query"
+  ],
+  "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.8127.36 Safari/537.36",
+  "timestampQueries": true
+ },
+ "model": {
+  "name": "tiny-shakespeare",
+  "parameterCount": 5322240,
+  "config": {
+   "vocabSize": 8192,
+   "dModel": 256,
+   "nLayers": 4,
+   "nHeads": 4,
+   "contextLength": 256,
+   "dFF": 1024,
+   "layerNormEps": 0.00001,
+   "tiedEmbeddings": true
+  }
+ },
+ "results": [
+  {
+   "suite": "model",
+   "name": "prefill 32 tokens",
+   "backend": "cpu",
+   "params": {
+    "model": "tiny-shakespeare",
+    "engine": "cpu-reference",
+    "tokens": 32
+   },
+   "wall": {
+    "n": 5,
+    "mean": 214.5199999999255,
+    "median": 211.70000000018626,
+    "p95": null,
+    "min": 196.20000000018626,
+    "max": 243,
+    "std": 17.32215344577083,
+    "variance": 300.0569999988303
+   },
+   "derived": {
+    "prefillTokensPerSecond": 151.15729806316415
+   }
+  },
+  {
+   "suite": "model",
+   "name": "prefill 128 tokens",
+   "backend": "cpu",
+   "params": {
+    "model": "tiny-shakespeare",
+    "engine": "cpu-reference",
+    "tokens": 128
+   },
+   "wall": {
+    "n": 5,
+    "mean": 839.7199999999254,
+    "median": 828.2999999998137,
+    "p95": null,
+    "min": 765.7999999998137,
+    "max": 990.4000000003725,
+    "std": 90.77624689331168,
+    "variance": 8240.327000035479
+   },
+   "derived": {
+    "prefillTokensPerSecond": 154.53338162504986
+   }
+  },
+  {
+   "suite": "model",
+   "name": "prefill 255 tokens",
+   "backend": "cpu",
+   "params": {
+    "model": "tiny-shakespeare",
+    "engine": "cpu-reference",
+    "tokens": 255
+   },
+   "wall": {
+    "n": 5,
+    "mean": 1717.2200000001117,
+    "median": 1698.2000000001863,
+    "p95": null,
+    "min": 1633.2999999998137,
+    "max": 1809.7000000001863,
+    "std": 86.90182391650724,
+    "variance": 7551.92700001563
+   },
+   "derived": {
+    "prefillTokensPerSecond": 150.15899187373222
+   }
+  },
+  {
+   "suite": "model",
+   "name": "decode (KV cache) @ position 128",
+   "backend": "cpu",
+   "params": {
+    "model": "tiny-shakespeare",
+    "engine": "cpu-reference",
+    "kvCache": true,
+    "position": 128
+   },
+   "wall": {
+    "n": 16,
+    "mean": 12.868749999965075,
+    "median": 12.900000000372529,
+    "p95": null,
+    "min": 10.899999999441206,
+    "max": 15.599999999627471,
+    "std": 1.347945968259079,
+    "variance": 1.816958333345906
+   },
+   "derived": {
+    "tokensPerSecond": 77.51937984272261,
+    "memoryMiB": 22.302734375,
+    "kvCacheMiB": 2
+   }
+  },
+  {
+   "suite": "model",
+   "name": "decode (no KV cache, recompute 129 tokens)",
+   "backend": "cpu",
+   "params": {
+    "model": "tiny-shakespeare",
+    "engine": "cpu-reference",
+    "kvCache": false,
+    "position": 128
+   },
+   "wall": {
+    "n": 6,
+    "mean": 981.6166666666977,
+    "median": 960.2000000001863,
+    "p95": null,
+    "min": 800,
+    "max": 1200.2000000001863,
+    "std": 136.10758122404357,
+    "variance": 18525.273666659617
+   },
+   "derived": {
+    "tokensPerSecond": 1.0414496979793855,
+    "kvCacheSpeedup": 74.4341085249967
+   }
+  },
+  {
+   "suite": "model",
+   "name": "prefill 32 tokens",
+   "backend": "webgpu",
+   "params": {
+    "model": "tiny-shakespeare",
+    "engine": "gpu-baseline-f32 (naive, unfused)",
+    "tokens": 32
+   },
+   "wall": {
+    "n": 10,
+    "mean": 562.9,
+    "median": 558.7499999995343,
+    "p95": null,
+    "min": 434.6000000005588,
+    "max": 674.9000000003725,
+    "std": 81.34419326403477,
+    "variance": 6616.877777776639
+   },
+   "gpu": {
+    "n": 10,
+    "mean": 559.8837596999999,
+    "median": 555.8376115,
+    "p95": null,
+    "min": 432.351819,
+    "max": 672.447071,
+    "std": 81.35160227934965,
+    "variance": 6618.083193417487
+   },
+   "derived": {
+    "prefillTokensPerSecond": 57.270693512351976
+   }
+  },
+  {
+   "suite": "model",
+   "name": "prefill 128 tokens",
+   "backend": "webgpu",
+   "params": {
+    "model": "tiny-shakespeare",
+    "engine": "gpu-baseline-f32 (naive, unfused)",
+    "tokens": 128
+   },
+   "wall": {
+    "n": 10,
+    "mean": 2065.460000000056,
+    "median": 2080.899999999907,
+    "p95": null,
+    "min": 1789.5999999996275,
+    "max": 2208.2999999998137,
+    "std": 123.2002002163524,
+    "variance": 15178.28933334932
+   },
+   "gpu": {
+    "n": 10,
+    "mean": 2062.9495537,
+    "median": 2078.265116,
+    "p95": null,
+    "min": 1786.819756,
+    "max": 2206.272676,
+    "std": 123.33168414542901,
+    "variance": 15210.704314147866
+   },
+   "derived": {
+    "prefillTokensPerSecond": 61.51184583593913
+   }
+  },
+  {
+   "suite": "model",
+   "name": "prefill 255 tokens",
+   "backend": "webgpu",
+   "params": {
+    "model": "tiny-shakespeare",
+    "engine": "gpu-baseline-f32 (naive, unfused)",
+    "tokens": 255
+   },
+   "wall": {
+    "n": 10,
+    "mean": 4681.8,
+    "median": 4664.899999999907,
+    "p95": null,
+    "min": 4403.799999999814,
+    "max": 5194.200000000186,
+    "std": 244.36786931919121,
+    "variance": 59715.65555560131
+   },
+   "gpu": {
+    "n": 10,
+    "mean": 4678.60137,
+    "median": 4662.278312,
+    "p95": null,
+    "min": 4399.764768,
+    "max": 5191.835284,
+    "std": 244.7779045850435,
+    "variance": 59916.22257304466
+   },
+   "derived": {
+    "prefillTokensPerSecond": 54.66355120152738
+   }
+  },
+  {
+   "suite": "model",
+   "name": "decode (KV cache) @ position 128",
+   "backend": "webgpu",
+   "params": {
+    "model": "tiny-shakespeare",
+    "engine": "gpu-baseline-f32 (naive, unfused)",
+    "kvCache": true,
+    "position": 128
+   },
+   "wall": {
+    "n": 32,
+    "mean": 55.037500000034925,
+    "median": 54.60000000055879,
+    "p95": 66.5299999999348,
+    "min": 39.10000000055879,
+    "max": 71.69999999925494,
+    "std": 7.4105743975649245,
+    "variance": 54.91661290184475
+   },
+   "gpu": {
+    "n": 32,
+    "mean": 52.42764821874998,
+    "median": 52.049687500000005,
+    "p95": 63.3634091,
+    "min": 37.268398,
+    "max": 69.588,
+    "std": 7.093363793768055,
+    "variance": 50.31580991073953
+   },
+   "derived": {
+    "tokensPerSecond": 18.315018314830873,
+    "readbackWaitMedianMs": 53.75,
+    "memoryMiB": 28.15277099609375,
+    "kvCacheMiB": 2
+   }
+  },
+  {
+   "suite": "model",
+   "name": "decode (no KV cache, recompute 129 tokens)",
+   "backend": "webgpu",
+   "params": {
+    "model": "tiny-shakespeare",
+    "engine": "gpu-baseline-f32 (naive, unfused)",
+    "kvCache": false,
+    "position": 128
+   },
+   "wall": {
+    "n": 6,
+    "mean": 2398.1166666666977,
+    "median": 2375.4500000001863,
+    "p95": null,
+    "min": 2148.5,
+    "max": 2778.2000000001863,
+    "std": 206.45636262099944,
+    "variance": 42624.229666693616
+   },
+   "gpu": {
+    "n": 6,
+    "mean": 2394.978719,
+    "median": 2372.8797485,
+    "p95": null,
+    "min": 2144.930979,
+    "max": 2774.685616,
+    "std": 206.39588864727105,
+    "variance": 42599.26285049671
+   },
+   "derived": {
+    "tokensPerSecond": 0.42097286829860514,
+    "kvCacheSpeedup": 43.50641025596841
+   }
+  },
+  {
+   "suite": "model",
+   "name": "prefill 32 tokens",
+   "backend": "webgpu",
+   "params": {
+    "model": "tiny-shakespeare",
+    "engine": "gpu-optimized-f32 (default configs)",
+    "tokens": 32
+   },
+   "wall": {
+    "n": 10,
+    "mean": 1681.5,
+    "median": 1683.7499999995343,
+    "p95": null,
+    "min": 1538.2999999998137,
+    "max": 1859.6000000005588,
+    "std": 86.00062015295457,
+    "variance": 7396.106666692776
+   },
+   "gpu": {
+    "n": 10,
+    "mean": 1677.971976,
+    "median": 1680.4966295,
+    "p95": null,
+    "min": 1535.681936,
+    "max": 1857.096058,
+    "std": 86.24386328676785,
+    "variance": 7438.0039546267035
+   },
+   "derived": {
+    "prefillTokensPerSecond": 19.005196733487068
+   }
+  },
+  {
+   "suite": "model",
+   "name": "prefill 128 tokens",
+   "backend": "webgpu",
+   "params": {
+    "model": "tiny-shakespeare",
+    "engine": "gpu-optimized-f32 (default configs)",
+    "tokens": 128
+   },
+   "wall": {
+    "n": 10,
+    "mean": 3173.929999999981,
+    "median": 3259.600000000093,
+    "p95": null,
+    "min": 2515.4000000003725,
+    "max": 3545.2999999998137,
+    "std": 370.4733040314004,
+    "variance": 137250.46899994244
+   },
+   "gpu": {
+    "n": 10,
+    "mean": 3171.3286861999995,
+    "median": 3256.643497,
+    "p95": null,
+    "min": 2513.412252,
+    "max": 3541.774572,
+    "std": 370.1843368458629,
+    "variance": 137036.4432460113
+   },
+   "derived": {
+    "prefillTokensPerSecond": 39.26862191679849
+   }
+  },
+  {
+   "suite": "model",
+   "name": "prefill 255 tokens",
+   "backend": "webgpu",
+   "params": {
+    "model": "tiny-shakespeare",
+    "engine": "gpu-optimized-f32 (default configs)",
+    "tokens": 255
+   },
+   "wall": {
+    "n": 10,
+    "mean": 5917.780000000074,
+    "median": 6252.950000000186,
+    "p95": null,
+    "min": 4488.9000000003725,
+    "max": 6624.4000000003725,
+    "std": 736.5667138828053,
+    "variance": 542530.5240001143
+   },
+   "gpu": {
+    "n": 10,
+    "mean": 5914.791956099999,
+    "median": 6249.2167685,
+    "p95": null,
+    "min": 4486.085383,
+    "max": 6621.228391,
+    "std": 736.4609142275327,
+    "variance": 542374.6781848533
+   },
+   "derived": {
+    "prefillTokensPerSecond": 40.78075148529772
+   }
+  },
+  {
+   "suite": "model",
+   "name": "decode (KV cache) @ position 128",
+   "backend": "webgpu",
+   "params": {
+    "model": "tiny-shakespeare",
+    "engine": "gpu-optimized-f32 (default configs)",
+    "kvCache": true,
+    "position": 128
+   },
+   "wall": {
+    "n": 32,
+    "mean": 212.30625000002328,
+    "median": 213.20000000018626,
+    "p95": 231.09000000008382,
+    "min": 168.6000000005588,
+    "max": 253.20000000018626,
+    "std": 16.13305437758974,
+    "variance": 260.27544355026754
+   },
+   "gpu": {
+    "n": 32,
+    "mean": 209.86260340625,
+    "median": 210.7843585,
+    "p95": 228.50511375,
+    "min": 165.95317,
+    "max": 250.545846,
+    "std": 16.11699721855187,
+    "variance": 259.75759934280865
+   },
+   "derived": {
+    "tokensPerSecond": 4.690431519695714,
+    "readbackWaitMedianMs": 212.4499999997206,
+    "memoryMiB": 25.15179443359375,
+    "kvCacheMiB": 2
+   }
+  },
+  {
+   "suite": "model",
+   "name": "decode (no KV cache, recompute 129 tokens)",
+   "backend": "webgpu",
+   "params": {
+    "model": "tiny-shakespeare",
+    "engine": "gpu-optimized-f32 (default configs)",
+    "kvCache": false,
+    "position": 128
+   },
+   "wall": {
+    "n": 6,
+    "mean": 3500.8166666665734,
+    "median": 3474.149999999907,
+    "p95": null,
+    "min": 3195.9000000003725,
+    "max": 3811.0999999996275,
+    "std": 208.77826914349615,
+    "variance": 43588.36566655411
+   },
+   "gpu": {
+    "n": 6,
+    "mean": 3498.125172,
+    "median": 3471.392746,
+    "p95": null,
+    "min": 3193.761717,
+    "max": 3808.844794,
+    "std": 208.42241565865262,
+    "variance": 43439.90334898817
+   },
+   "derived": {
+    "tokensPerSecond": 0.28784019112589465,
+    "kvCacheSpeedup": 16.295262664150428
+   }
+  },
+  {
+   "suite": "model",
+   "name": "prefill 32 tokens",
+   "backend": "webgpu",
+   "params": {
+    "model": "tiny-shakespeare",
+    "engine": "gpu-autotuned-f32",
+    "tokens": 32
+   },
+   "wall": {
+    "n": 10,
+    "mean": 547.1,
+    "median": 550.0499999998137,
+    "p95": null,
+    "min": 495.09999999962747,
+    "max": 607.5,
+    "std": 36.606738906051625,
+    "variance": 1340.0533333358335
+   },
+   "gpu": {
+    "n": 10,
+    "mean": 544.9672912,
+    "median": 547.7072545,
+    "p95": null,
+    "min": 492.417759,
+    "max": 604.965271,
+    "std": 36.58557204091379,
+    "variance": 1338.5040815608925
+   },
+   "derived": {
+    "prefillTokensPerSecond": 58.1765294064373
+   }
+  },
+  {
+   "suite": "model",
+   "name": "prefill 128 tokens",
+   "backend": "webgpu",
+   "params": {
+    "model": "tiny-shakespeare",
+    "engine": "gpu-autotuned-f32",
+    "tokens": 128
+   },
+   "wall": {
+    "n": 10,
+    "mean": 1933.6699999998323,
+    "median": 1920.8999999999069,
+    "p95": null,
+    "min": 1773.3999999994412,
+    "max": 2068.2000000001863,
+    "std": 105.58556351253884,
+    "variance": 11148.311222260374
+   },
+   "gpu": {
+    "n": 10,
+    "mean": 1929.9360766000002,
+    "median": 1913.509389,
+    "p95": null,
+    "min": 1771.500546,
+    "max": 2065.255548,
+    "std": 105.70796425997021,
+    "variance": 11174.173707987138
+   },
+   "derived": {
+    "prefillTokensPerSecond": 66.63543130824416
+   }
+  },
+  {
+   "suite": "model",
+   "name": "prefill 255 tokens",
+   "backend": "webgpu",
+   "params": {
+    "model": "tiny-shakespeare",
+    "engine": "gpu-autotuned-f32",
+    "tokens": 255
+   },
+   "wall": {
+    "n": 10,
+    "mean": 3754.5699999999256,
+    "median": 3727.649999999441,
+    "p95": null,
+    "min": 3458.4000000003725,
+    "max": 4344.9000000003725,
+    "std": 242.92605665104122,
+    "variance": 59013.069000024894
+   },
+   "gpu": {
+    "n": 10,
+    "mean": 3752.4272501999994,
+    "median": 3725.5873075,
+    "p95": null,
+    "min": 3456.482097,
+    "max": 4342.133179,
+    "std": 242.68889271438394,
+    "variance": 58897.898646933754
+   },
+   "derived": {
+    "prefillTokensPerSecond": 68.40770995132006
+   }
+  },
+  {
+   "suite": "model",
+   "name": "decode (KV cache) @ position 128",
+   "backend": "webgpu",
+   "params": {
+    "model": "tiny-shakespeare",
+    "engine": "gpu-autotuned-f32",
+    "kvCache": true,
+    "position": 128
+   },
+   "wall": {
+    "n": 32,
+    "mean": 33.46249999999418,
+    "median": 33.15000000037253,
+    "p95": 36.859999999916184,
+    "min": 30.90000000037253,
+    "max": 40.59999999962747,
+    "std": 1.9690754338474703,
+    "variance": 3.8772580641816035
+   },
+   "gpu": {
+    "n": 32,
+    "mean": 31.8893835,
+    "median": 31.420466,
+    "p95": 35.3940939,
+    "min": 29.911728,
+    "max": 38.737288,
+    "std": 1.8799038086252555,
+    "variance": 3.5340383296837414
+   },
+   "derived": {
+    "tokensPerSecond": 30.165912518514702,
+    "readbackWaitMedianMs": 32.64999999944121,
+    "memoryMiB": 25.15179443359375,
+    "kvCacheMiB": 2
+   }
+  },
+  {
+   "suite": "model",
+   "name": "decode (no KV cache, recompute 129 tokens)",
+   "backend": "webgpu",
+   "params": {
+    "model": "tiny-shakespeare",
+    "engine": "gpu-autotuned-f32",
+    "kvCache": false,
+    "position": 128
+   },
+   "wall": {
+    "n": 6,
+    "mean": 1782.2833333332092,
+    "median": 1764.5500000002794,
+    "p95": null,
+    "min": 1678,
+    "max": 1918.2000000001863,
+    "std": 90.4406859033623,
+    "variance": 8179.517666670634
+   },
+   "gpu": {
+    "n": 6,
+    "mean": 1780.7203815000003,
+    "median": 1762.9708215,
+    "p95": null,
+    "min": 1676.084377,
+    "max": 1916.80348,
+    "std": 90.69022667127223,
+    "variance": 8224.717213686738
+   },
+   "derived": {
+    "tokensPerSecond": 0.5667167266440972,
+    "kvCacheSpeedup": 53.229260934553544
+   }
+  },
+  {
+   "suite": "model",
+   "name": "prefill 32 tokens",
+   "backend": "webgpu",
+   "params": {
+    "model": "tiny-shakespeare",
+    "engine": "gpu-optimized-f16",
+    "tokens": 32
+   },
+   "wall": {
+    "n": 10,
+    "mean": 1370.6200000000185,
+    "median": 1399.700000000652,
+    "p95": null,
+    "min": 1128.699999999255,
+    "max": 1510.5999999996275,
+    "std": 119.91584827148517,
+    "variance": 14379.810666669855
+   },
+   "gpu": {
+    "n": 10,
+    "mean": 1368.0829291999999,
+    "median": 1397.518924,
+    "p95": null,
+    "min": 1126.840861,
+    "max": 1508.330009,
+    "std": 119.89424852376516,
+    "variance": 14374.630829078362
+   },
+   "derived": {
+    "prefillTokensPerSecond": 22.862041866103517
+   }
+  },
+  {
+   "suite": "model",
+   "name": "prefill 128 tokens",
+   "backend": "webgpu",
+   "params": {
+    "model": "tiny-shakespeare",
+    "engine": "gpu-optimized-f16",
+    "tokens": 128
+   },
+   "wall": {
+    "n": 10,
+    "mean": 2770.4199999999255,
+    "median": 2905.5999999996275,
+    "p95": null,
+    "min": 2271.7000000001863,
+    "max": 3107.7999999998137,
+    "std": 311.59495716927444,
+    "variance": 97091.41733332197
+   },
+   "gpu": {
+    "n": 10,
+    "mean": 2768.0441137,
+    "median": 2902.8923645,
+    "p95": null,
+    "min": 2269.070193,
+    "max": 3105.607997,
+    "std": 311.5257680430869,
+    "variance": 97048.30415483516
+   },
+   "derived": {
+    "prefillTokensPerSecond": 44.052863436129
+   }
+  },
+  {
+   "suite": "model",
+   "name": "prefill 255 tokens",
+   "backend": "webgpu",
+   "params": {
+    "model": "tiny-shakespeare",
+    "engine": "gpu-optimized-f16",
+    "tokens": 255
+   },
+   "wall": {
+    "n": 10,
+    "mean": 5318.729999999981,
+    "median": 5180.399999999907,
+    "p95": null,
+    "min": 4829.699999999255,
+    "max": 6104.799999999814,
+    "std": 405.31011734512833,
+    "variance": 164276.29122232168
+   },
+   "gpu": {
+    "n": 10,
+    "mean": 5316.535414,
+    "median": 5178.0254905,
+    "p95": null,
+    "min": 4828.036282,
+    "max": 6103.0053,
+    "std": 405.462858322156,
+    "variance": 164400.12947877275
+   },
+   "derived": {
+    "prefillTokensPerSecond": 49.22399814686213
+   }
+  },
+  {
+   "suite": "model",
+   "name": "decode (KV cache) @ position 128",
+   "backend": "webgpu",
+   "params": {
+    "model": "tiny-shakespeare",
+    "engine": "gpu-optimized-f16",
+    "kvCache": true,
+    "position": 128
+   },
+   "wall": {
+    "n": 32,
+    "mean": 209.30937499995343,
+    "median": 208.9499999997206,
+    "p95": 235.38500000033528,
+    "min": 170.79999999981374,
+    "max": 245.90000000037253,
+    "std": 18.759038412957544,
+    "variance": 351.9015221788167
+   },
+   "gpu": {
+    "n": 32,
+    "mean": 206.90140687500002,
+    "median": 206.394382,
+    "p95": 232.09931609999998,
+    "min": 167.925559,
+    "max": 243.375901,
+    "std": 18.721275355389196,
+    "variance": 350.4861509323028
+   },
+   "derived": {
+    "tokensPerSecond": 4.785833931568974,
+    "readbackWaitMedianMs": 208.35000000009313,
+    "memoryMiB": 15.15179443359375,
+    "kvCacheMiB": 2
+   }
+  },
+  {
+   "suite": "model",
+   "name": "decode (no KV cache, recompute 129 tokens)",
+   "backend": "webgpu",
+   "params": {
+    "model": "tiny-shakespeare",
+    "engine": "gpu-optimized-f16",
+    "kvCache": false,
+    "position": 128
+   },
+   "wall": {
+    "n": 6,
+    "mean": 3614.8666666666977,
+    "median": 3649.2000000001863,
+    "p95": null,
+    "min": 3340.5,
+    "max": 3791.2999999998137,
+    "std": 179.14408353782648,
+    "variance": 32092.60266660775
+   },
+   "gpu": {
+    "n": 6,
+    "mean": 3611.8566656666667,
+    "median": 3646.5135695,
+    "p95": null,
+    "min": 3337.397148,
+    "max": 3787.486189,
+    "std": 179.0379352180924,
+    "variance": 32054.582247157854
+   },
+   "derived": {
+    "tokensPerSecond": 0.2740326646936175,
+    "kvCacheSpeedup": 17.464465183082392
+   }
+  },
+  {
+   "suite": "model",
+   "name": "prefill 32 tokens",
+   "backend": "webgpu",
+   "params": {
+    "model": "tiny-shakespeare",
+    "engine": "gpu-optimized-int8",
+    "tokens": 32
+   },
+   "wall": {
+    "n": 10,
+    "mean": 1430.799999999907,
+    "median": 1469.6499999999069,
+    "p95": null,
+    "min": 1041.7999999998137,
+    "max": 1700.7000000001863,
+    "std": 221.1124098231047,
+    "variance": 48890.69777778062
+   },
+   "gpu": {
+    "n": 10,
+    "mean": 1427.9575828,
+    "median": 1465.568699,
+    "p95": null,
+    "min": 1040.091212,
+    "max": 1698.120782,
+    "std": 220.80852374310183,
+    "variance": 48756.40415760796
+   },
+   "derived": {
+    "prefillTokensPerSecond": 21.773891742933372
+   }
+  },
+  {
+   "suite": "model",
+   "name": "prefill 128 tokens",
+   "backend": "webgpu",
+   "params": {
+    "model": "tiny-shakespeare",
+    "engine": "gpu-optimized-int8",
+    "tokens": 128
+   },
+   "wall": {
+    "n": 10,
+    "mean": 2842.089999999944,
+    "median": 2836.2000000001863,
+    "p95": null,
+    "min": 2429.199999999255,
+    "max": 3225.2999999998137,
+    "std": 230.57433339873958,
+    "variance": 53164.523222273114
+   },
+   "gpu": {
+    "n": 10,
+    "mean": 2839.2936103,
+    "median": 2833.5551305,
+    "p95": null,
+    "min": 2426.4436,
+    "max": 3223.134967,
+    "std": 230.82415978654205,
+    "variance": 53279.792741163095
+   },
+   "derived": {
+    "prefillTokensPerSecond": 45.13080882871151
+   }
+  },
+  {
+   "suite": "model",
+   "name": "prefill 255 tokens",
+   "backend": "webgpu",
+   "params": {
+    "model": "tiny-shakespeare",
+    "engine": "gpu-optimized-int8",
+    "tokens": 255
+   },
+   "wall": {
+    "n": 10,
+    "mean": 5409.229999999981,
+    "median": 5393.800000000279,
+    "p95": null,
+    "min": 4731.399999999441,
+    "max": 6131,
+    "std": 500.92802332831417,
+    "variance": 250928.88455561208
+   },
+   "gpu": {
+    "n": 10,
+    "mean": 5405.8747725,
+    "median": 5390.216718,
+    "p95": null,
+    "min": 4728.853164,
+    "max": 6127.220949,
+    "std": 501.08176190247775,
+    "variance": 251082.93211129142
+   },
+   "derived": {
+    "prefillTokensPerSecond": 47.27650265118966
+   }
+  },
+  {
+   "suite": "model",
+   "name": "decode (KV cache) @ position 128",
+   "backend": "webgpu",
+   "params": {
+    "model": "tiny-shakespeare",
+    "engine": "gpu-optimized-int8",
+    "kvCache": true,
+    "position": 128
+   },
+   "wall": {
+    "n": 32,
+    "mean": 223.39374999995925,
+    "median": 224.99999999953434,
+    "p95": 250.0400000000838,
+    "min": 185.19999999925494,
+    "max": 277.59999999962747,
+    "std": 20.646970214362025,
+    "variance": 426.2973790327527
+   },
+   "gpu": {
+    "n": 32,
+    "mean": 221.14098871875007,
+    "median": 222.739086,
+    "p95": 248.0727108,
+    "min": 182.90347,
+    "max": 275.099678,
+    "std": 20.63923627036327,
+    "variance": 425.9780738238787
+   },
+   "derived": {
+    "tokensPerSecond": 4.444444444453643,
+    "readbackWaitMedianMs": 224.40000000037253,
+    "memoryMiB": 10.21820068359375,
+    "kvCacheMiB": 2
+   }
+  },
+  {
+   "suite": "model",
+   "name": "decode (no KV cache, recompute 129 tokens)",
+   "backend": "webgpu",
+   "params": {
+    "model": "tiny-shakespeare",
+    "engine": "gpu-optimized-int8",
+    "kvCache": false,
+    "position": 128
+   },
+   "wall": {
+    "n": 6,
+    "mean": 3323.249999999845,
+    "median": 3364.100000000093,
+    "p95": null,
+    "min": 3043.2999999998137,
+    "max": 3518.699999999255,
+    "std": 181.54577108811858,
+    "variance": 32958.86699997955
+   },
+   "gpu": {
+    "n": 6,
+    "mean": 3320.640780833333,
+    "median": 3361.7649305,
+    "p95": null,
+    "min": 3040.209316,
+    "max": 3515.469284,
+    "std": 181.61811522340773,
+    "variance": 32985.139777303004
+   },
+   "derived": {
+    "tokensPerSecond": 0.2972563241282876,
+    "kvCacheSpeedup": 14.951555555586914
+   }
+  },
+  {
+   "suite": "model",
+   "name": "prefill 32 tokens",
+   "backend": "webgpu",
+   "params": {
+    "model": "tiny-shakespeare",
+    "engine": "gpu-optimized-f32-subgroups",
+    "tokens": 32
+   },
+   "wall": {
+    "n": 10,
+    "mean": 1307.6999999999068,
+    "median": 1295.5500000002794,
+    "p95": null,
+    "min": 1086.0999999996275,
+    "max": 1580.2999999998137,
+    "std": 161.53238409412475,
+    "variance": 26092.711111131848
+   },
+   "gpu": {
+    "n": 10,
+    "mean": 1305.1340488,
+    "median": 1292.5981980000001,
+    "p95": null,
+    "min": 1084.238419,
+    "max": 1577.512128,
+    "std": 161.29058216601453,
+    "variance": 26014.651895451883
+   },
+   "derived": {
+    "prefillTokensPerSecond": 24.69993439079395
+   }
+  },
+  {
+   "suite": "model",
+   "name": "prefill 128 tokens",
+   "backend": "webgpu",
+   "params": {
+    "model": "tiny-shakespeare",
+    "engine": "gpu-optimized-f32-subgroups",
+    "tokens": 128
+   },
+   "wall": {
+    "n": 10,
+    "mean": 2332.740000000037,
+    "median": 2228.5,
+    "p95": null,
+    "min": 1968.1000000005588,
+    "max": 2848.7000000001863,
+    "std": 268.3226507189244,
+    "variance": 71997.0448888299
+   },
+   "gpu": {
+    "n": 10,
+    "mean": 2330.4092685,
+    "median": 2226.166326,
+    "p95": null,
+    "min": 1966.446292,
+    "max": 2847.010143,
+    "std": 268.2563004779066,
+    "variance": 71961.44274609293
+   },
+   "derived": {
+    "prefillTokensPerSecond": 57.437738389050935
+   }
+  },
+  {
+   "suite": "model",
+   "name": "prefill 255 tokens",
+   "backend": "webgpu",
+   "params": {
+    "model": "tiny-shakespeare",
+    "engine": "gpu-optimized-f32-subgroups",
+    "tokens": 255
+   },
+   "wall": {
+    "n": 10,
+    "mean": 4328.010000000056,
+    "median": 4273.550000000279,
+    "p95": null,
+    "min": 3934.2000000001863,
+    "max": 5159.0999999996275,
+    "std": 379.40021510543323,
+    "variance": 143944.52322204903
+   },
+   "gpu": {
+    "n": 10,
+    "mean": 4326.1115348,
+    "median": 4271.6054915,
+    "p95": null,
+    "min": 3932.85648,
+    "max": 5156.711328,
+    "std": 379.2888327780023,
+    "variance": 143860.01867009938
+   },
+   "derived": {
+    "prefillTokensPerSecond": 59.66936153782764
+   }
+  },
+  {
+   "suite": "model",
+   "name": "decode (KV cache) @ position 128",
+   "backend": "webgpu",
+   "params": {
+    "model": "tiny-shakespeare",
+    "engine": "gpu-optimized-f32-subgroups",
+    "kvCache": true,
+    "position": 128
+   },
+   "wall": {
+    "n": 32,
+    "mean": 194.90312500001164,
+    "median": 188.75,
+    "p95": 225.68000000016764,
+    "min": 164.40000000037253,
+    "max": 268.29999999981374,
+    "std": 22.18606776383324,
+    "variance": 492.2216028214005
+   },
+   "gpu": {
+    "n": 32,
+    "mean": 192.34760440624996,
+    "median": 186.538699,
+    "p95": 223.2363345,
+    "min": 161.70344,
+    "max": 265.469989,
+    "std": 21.99054544143944,
+    "variance": 483.5840888120129
+   },
+   "derived": {
+    "tokensPerSecond": 5.298013245033113,
+    "readbackWaitMedianMs": 187.95000000018626,
+    "memoryMiB": 25.15179443359375,
+    "kvCacheMiB": 2
+   }
+  },
+  {
+   "suite": "model",
+   "name": "decode (no KV cache, recompute 129 tokens)",
+   "backend": "webgpu",
+   "params": {
+    "model": "tiny-shakespeare",
+    "engine": "gpu-optimized-f32-subgroups",
+    "kvCache": false,
+    "position": 128
+   },
+   "wall": {
+    "n": 6,
+    "mean": 3264.6666666666665,
+    "median": 3257.600000000093,
+    "p95": null,
+    "min": 3019.2000000001863,
+    "max": 3556.4000000003725,
+    "std": 217.65734232206873,
+    "variance": 47374.71866670621
+   },
+   "gpu": {
+    "n": 6,
+    "mean": 3262.3930878333335,
+    "median": 3255.0447245,
+    "p95": null,
+    "min": 3016.845742,
+    "max": 3554.901373,
+    "std": 217.77738531476564,
+    "variance": 47426.9895545359
+   },
+   "derived": {
+    "tokensPerSecond": 0.3069744597249421,
+    "kvCacheSpeedup": 17.25880794702036
+   }
+  }
+ ]
+}

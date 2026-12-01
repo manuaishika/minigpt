@@ -63,11 +63,16 @@ function readCache(key: string): TuneResult | null {
   }
 }
 
+/** Cached result for this adapter / model shape / format, if any (no measurement). */
+export function cachedTune(runtime: GpuRuntime, c: ModelConfig, format: WeightFormat): TuneResult | null {
+  return readCache(tuneKey(runtime, c, format));
+}
+
 export async function autotune(
   runtime: GpuRuntime,
   c: ModelConfig,
   format: WeightFormat,
-  opts: { useCache?: boolean; iters?: number; onProgress?: (msg: string) => void } = {},
+  opts: { useCache?: boolean; iters?: number; onProgress?: (msg: string) => void; onStep?: (done: number, total: number) => void } = {},
 ): Promise<TuneResult> {
   const key = tuneKey(runtime, c, format);
   if (opts.useCache !== false) {
@@ -75,6 +80,8 @@ export async function autotune(
     if (hit) return hit;
   }
   const runner = new KernelRunner(runtime);
+  let done = 0;
+  const totalSteps = MATVEC_CANDIDATES.length + MATVEC_BT_CANDIDATES.length + TILED_CANDIDATES.length + 3;
   const iters = opts.iters ?? 6;
   const timing: TuneResult['timing'] = runtime.has('timestamp-query') ? 'gpu-timestamp' : 'wall';
   const measurements: TuneMeasurement[] = [];
@@ -92,6 +99,7 @@ export async function autotune(
       total += timing === 'gpu-timestamp' && t.gpuMs !== undefined ? t.gpuMs : t.wallMs;
     }
     measurements.push({ kind, config: JSON.stringify(cfg), ms: total });
+    opts.onStep?.(++done, totalSteps);
     return total;
   }
 

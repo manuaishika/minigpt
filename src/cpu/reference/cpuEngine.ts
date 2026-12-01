@@ -20,6 +20,16 @@ interface LayerWeights {
   wproj: Float32Array; bproj: Float32Array;
 }
 
+/**
+ * Optional capture of internals during a forward pass (interpretability probes).
+ * attn[layer][head]: probabilities [T, pos0+T] (row = query, col = key).
+ * resid: residual stream [T, D] after the embedding (index 0) and after each layer.
+ */
+export interface ForwardCapture {
+  attn?: Float32Array[][];
+  resid?: Float32Array[];
+}
+
 export class CpuEngine implements InferenceEngine {
   readonly backend = 'cpu' as const;
   readonly config: ModelConfig;
@@ -69,8 +79,8 @@ export class CpuEngine implements InferenceEngine {
     this.pos = 0;
   }
 
-  /** Hidden states after ln_f for all new rows: [T, D]. Exposed for tests. */
-  forwardHidden(tokens: number[]): Float32Array {
+  /** Hidden states after ln_f for all new rows: [T, D]. Exposed for tests and interpretability probes. */
+  forwardHidden(tokens: number[], capture?: ForwardCapture): Float32Array {
     checkTokens(this.config, this.pos, tokens);
     const { dModel: D, nHeads: H, dFF: F, layerNormEps: eps, contextLength: ctx } = this.config;
     const hd = headDim(this.config);
@@ -87,6 +97,7 @@ export class CpuEngine implements InferenceEngine {
     const ff = new Float32Array(T * F);
     const qh = new Float32Array(T * hd);
     const oh = new Float32Array(T * hd);
+    capture?.resid?.push(x.slice());
     this.layers.forEach((L, li) => {
       ops.layerNorm(x, L.ln1g, L.ln1b, T, D, eps, h);
       ops.addBias(ops.matmul(h, L.wqkv, T, D, 3 * D, false, qkv), L.bqkv, T, 3 * D);
@@ -105,7 +116,14 @@ export class CpuEngine implements InferenceEngine {
         for (let i = 0; i < T; i++) for (let d = 0; d < hd; d++) qh[i * hd + d] = qkv[i * 3 * D + hh * hd + d];
         const keys = kc.subarray(hh * ctx * hd, (hh * ctx + pos0 + T) * hd);
         const vals = vc.subarray(hh * ctx * hd, (hh * ctx + pos0 + T) * hd);
-        ops.attentionHead(qh, keys, vals, T, hd, pos0, oh);
+        let probs: { data: Float32Array; stride: number; rowOffset: number } | undefined;
+        if (capture?.attn) {
+          const data = new Float32Array(T * (pos0 + T));
+          capture.attn[li] ??= [];
+          capture.attn[li][hh] = data;
+          probs = { data, stride: pos0 + T, rowOffset: 0 };
+        }
+        ops.attentionHead(qh, keys, vals, T, hd, pos0, oh, probs);
         for (let i = 0; i < T; i++) for (let d = 0; d < hd; d++) att[i * D + hh * hd + d] = oh[i * hd + d];
       }
       ops.addBias(ops.matmul(att, L.wo, T, D, D, false, proj), L.bo, T, D);
@@ -114,9 +132,17 @@ export class CpuEngine implements InferenceEngine {
       ops.gelu(ops.addBias(ops.matmul(h, L.wfc, T, D, F, false, ff), L.bfc, T, F), ff);
       ops.addBias(ops.matmul(ff, L.wproj, T, F, D, false, proj), L.bproj, T, D);
       ops.add(x, proj, x);
+      capture?.resid?.push(x.slice());
     });
     this.pos = pos0 + T;
     return ops.layerNorm(x, this.lnfG, this.lnfB, T, D, eps);
+  }
+
+  /** LayerNorm(ln_f) + tied LM head on arbitrary hidden rows [rows, D] -> logits [rows, V] (logit lens). */
+  unembed(hidden: Float32Array, rows: number): Float32Array {
+    const { dModel: D, vocabSize: V, layerNormEps: eps } = this.config;
+    const h = ops.layerNorm(hidden, this.lnfG, this.lnfB, rows, D, eps);
+    return ops.matmul(h, this.wte, rows, D, V, true);
   }
 
   /** Logits for all new rows [T, V]. Exposed for tests. */
