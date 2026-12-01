@@ -30,7 +30,7 @@ _Last updated: 2026-11-30_
 
 1. **No Intel Iris Xe access from the build environment.** Everything GPU-related was executed on Chromium's SwiftShader adapter (real WGSL execution, emulated on CPU). Iris Xe correctness and performance must be verified on the laptop.
 2. `shader-f16` path (`f16native`) compiled and wired but **not executed** (SwiftShader lacks the feature). The Iris Xe supports it, so the self-test will exercise it there.
-3. Commits are on local `main` authored as `manuaishika`. Pushing to `main` from the cloud session was blocked by the session's permission policy; see final message in the session.
+3. (resolved) All commits are on `origin/main`, authored and committed solely by `manuaishika`.
 
 ## Exact next actions
 
