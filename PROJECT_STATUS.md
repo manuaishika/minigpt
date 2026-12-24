@@ -23,7 +23,7 @@ _Last updated: 2026-11-30_
 
 * pytest: 16 passed
 * Vitest: 47 passed
-* Playwright: 19 passed (incl. autotune, GPT-2 on GPU, Studio inspector and Interpret UI); GPU self-test 80 pass / 0 fail / 1 unsupported (`shader-f16`)
+* Playwright: 21 passed (incl. autotune, GPT-2 on GPU, Studio inspector, Interpret UI and phone layout); GPU self-test 80 pass / 0 fail / 1 unsupported (`shader-f16`)
 * `npm run build`: succeeds
 
 ## Blockers / not verified

@@ -39,6 +39,7 @@ export function ArchitecturePage() {
       <div className="grid cols-2">
         <div className="card">
           <h2>Transformer data flow <span className="sub">shapes for a pass over T new tokens</span></h2>
+          <div className="diagram-scroll" data-scroll-x>
           <svg viewBox={`0 0 ${W} 640`} width="100%" role="img" aria-label="Transformer architecture diagram">
             <defs><marker id="arr" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#5c6479" /></marker></defs>
             <Block x={bx} y={10} w={bw} h={40} color={COLORS.embed} title="token ids" sub={`[T]  (byte-level BPE, vocab ${c.vocabSize})`} />
@@ -65,6 +66,7 @@ export function ArchitecturePage() {
             {arrow(566, 584)}
             <Block x={bx} y={584} w={bw} h={46} color={COLORS.head} title="LM head (tied: x · wteᵀ) → sampling" sub={`logits [${c.vocabSize}] → argmax / top-k on GPU`} />
           </svg>
+          </div>
         </div>
         <div className="card">
           <h2>KV caching</h2>

@@ -178,7 +178,7 @@ export function InterpretPage() {
           <div className="card">
             <h2>
               Attention from <span className="mono" style={{ fontSize: 16, color: 'var(--accent)' }}>“{q !== null ? visible(pieces[q]) : ''}”</span>
-              <span className="sub">layer {layer} · {head === 'mean' ? 'mean of heads' : `head ${head}`} · shading relative to the strongest attended token · click any token to make it the query</span>
+              <span className="sub">layer {layer} · {head === 'mean' ? 'mean of heads' : `head ${head}`} · shading relative to the strongest attended token · tap any token to make it the query</span>
             </h2>
             <div style={{ fontFamily: 'var(--serif)', fontSize: 19, lineHeight: 1.7, whiteSpace: 'pre-wrap' }} data-testid="attn-text">
               {pieces.map((p, j) => {
@@ -203,7 +203,7 @@ export function InterpretPage() {
             </div>
           </div>
 
-          <div className="grid" style={{ gridTemplateColumns: 'minmax(0, 1.25fr) minmax(0, 1fr)' }}>
+          <div className="grid split-2">
             <div className="card">
               <h2>
                 Attention matrix <span className="sub">rows = queries, columns = keys; upper triangle masked (causal); colour scaled to the 99th percentile</span>
@@ -230,7 +230,7 @@ export function InterpretPage() {
             </div>
 
             <div className="card">
-              <h2>All heads <span className="sub">{an.nLayers} layers × {an.nHeads} heads — click to inspect; the most focused head is selected first</span></h2>
+              <h2>All heads <span className="sub">{an.nLayers} layers × {an.nHeads} heads — tap one to inspect; the most focused head is selected first</span></h2>
               <div className="minis" style={{ gridTemplateColumns: `repeat(${an.nHeads}, 1fr)` }}>
                 {minis.map((hs, l) =>
                   hs.map((m, h) => (

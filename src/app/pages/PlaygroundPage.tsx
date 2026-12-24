@@ -153,7 +153,7 @@ export function PlaygroundPage() {
           </h1>
           <p className="lede">
             Every operation — embeddings, LayerNorm, attention over a KV cache, the MLP and token selection — is a hand-written WGSL compute shader.
-            Tokens below are tinted by how surprising they were to the model; hover any of them to see the alternatives the GPU ranked.
+            Tokens below are tinted by how surprising they were to the model; hover or tap any of them to see the alternatives the GPU ranked.
           </p>
         </div>
         <div className="proof">
@@ -237,28 +237,37 @@ export function PlaygroundPage() {
               }}
               placeholder={segments.length ? 'Add text, or press Generate to keep going…' : 'Begin a document…'}
             />
-            <div className="row">
+            <div className="row composer-actions">
               <button className="btn primary" disabled={!ready || busy} onClick={() => void run()} data-testid="generate">
                 {segments.length ? 'Continue' : 'Generate'}<span className="kbd" style={{ borderColor: 'rgba(11,18,48,0.25)', color: 'rgba(11,18,48,0.6)' }}>⌃↵</span>
               </button>
               <button className="btn danger" disabled={!busy} onClick={() => abortRef.current?.abort()} data-testid="stop">Stop</button>
               <button className="btn ghost" disabled={busy} onClick={clear} data-testid="clear">Clear</button>
               <div className="grow" />
-              {presets.map((p) => (
-                <button key={p.label} className="btn small ghost" disabled={busy} onClick={() => setPrompt(p.text)}>{p.label}</button>
-              ))}
+              <div className="presets" data-scroll-x>
+                {presets.map((p) => (
+                  <button key={p.label} className="btn small ghost" disabled={busy} onClick={() => setPrompt(p.text)}>{p.label}</button>
+                ))}
+              </div>
             </div>
           </div>
         </div>
 
         <aside className="rail">
-          <div className="card" data-testid="inspector">
+          {/* On phones this card becomes a bottom sheet while a token is selected (see .inspector.open in styles.css). */}
+          <div className={`card inspector ${selected !== null ? 'open' : ''}`} data-testid="inspector">
+            <div className="sheet-grip" aria-hidden />
             <h3>
               Token inspector
-              <span className="mono" style={{ textTransform: 'none', letterSpacing: 0 }}>{fev ? `#${fev.position}` : ''}</span>
+              <span className="row" style={{ gap: 10 }}>
+                <span className="mono" style={{ textTransform: 'none', letterSpacing: 0 }}>{fev ? `#${fev.position}` : ''}</span>
+                {selected !== null && (
+                  <button className="btn small ghost sheet-close" onClick={() => setSelected(null)} aria-label="Close token inspector" data-testid="inspector-close">✕</button>
+                )}
+              </span>
             </h3>
             {!fev ? (
-              <div className="small faint">Generate, then hover or click a token.</div>
+              <div className="small faint">Generate, then hover or tap a token.</div>
             ) : (
               <>
                 <div style={{ fontFamily: 'var(--mono)', fontSize: 20, marginBottom: 8, whiteSpace: 'pre' }}>{visible(fev.text) || '∅'}</div>

@@ -68,7 +68,7 @@ npm run test:all        # typecheck, Vitest, pytest, production build, Playwrigh
 |---|---|---|
 | pytest (`python/tests`) | 16 | NumPy reference ops & model vs PyTorch, KV cache, tokenizer, model format validation |
 | Vitest (`tests/unit`) | 47 | TS CPU reference vs NumPy fixtures, Python↔TS tokenizer parity, manifest validation, f16 conversion, sampling, interpretability probes |
-| Playwright (`tests/browser`) | 19 | GPU self-test (81 checks), WebGPU init, generation, KV-cache reuse, cancellation, context limit, device loss, budgets, invalid models, missing features, autotuner, UI, CPU fallback, GPT-2 |
+| Playwright (`tests/browser`) | 21 | GPU self-test (81 checks), WebGPU init, generation, KV-cache reuse, cancellation, context limit, device loss, budgets, invalid models, missing features, autotuner, UI, CPU fallback, GPT-2 |
 
 Browser tests run real WGSL through WebGPU. By default they use Chromium's SwiftShader adapter so they work in CI; set `IRIS_GPU=hardware` to run them on your GPU.
 
