@@ -17,7 +17,8 @@ jobs:
         run: |
           pip install numpy regex pytest
           pip install torch --index-url https://download.pytorch.org/whl/cpu
-      - name: Python tests (NumPy reference, tokenizer, model format, converter)
+          pip install "transformers>=4.51"   # reference for the Qwen3 parity tests
+      - name: Python tests (NumPy references incl. Qwen3, tokenizer, model format, converter)
         run: cd python && python -m pytest -q tests
       - name: Fixtures are reproducible
         run: |
