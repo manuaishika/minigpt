@@ -19,7 +19,11 @@
     "fixtures": "cd python && python -m tests.gen_fixtures",
     "import:gpt2": "cd python && python -m conversion.convert_gpt2 --download --src ../checkpoints/gpt2-hf --out ../public/models/gpt2 --dtype f16",
     "train": "cd python && python -m datasets.prepare && python -m training.train --preset tiny --config default",
-    "convert": "cd python && python -m conversion.convert_checkpoint ../checkpoints/tiny-default/ckpt.pt --tokenizer datasets/cache/tokenizer.json --out ../public/models/tiny-shakespeare --dtype f32"
+    "convert": "cd python && python -m conversion.convert_checkpoint ../checkpoints/tiny-default/ckpt.pt --tokenizer datasets/cache/tokenizer.json --out ../public/models/tiny-shakespeare --dtype f32",
+    "qwen3:download": "cd python && python -m qwen3.download",
+    "qwen3:chat": "cd python && python -m qwen3.generate --interactive",
+    "qwen3:validate": "cd python && python -m qwen3.validate",
+    "qwen3:bench": "cd python && python -m qwen3.bench --with-hf"
   },
   "dependencies": {
     "react": "18.3.1",
