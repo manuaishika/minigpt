@@ -95,3 +95,13 @@ test('benchmark lab shows recorded runs, clearly labelled', async ({ page }) => 
   await expect(page.getByTestId('recorded-banner')).toContainText('recorded');
   await expect(page.getByTestId('bench-chart')).toContainText('tok/s');
 });
+
+test('Qwen3 page shows the recorded validation and benchmark of the NumPy engine', async ({ page }) => {
+  await page.goto('/?autotune=0#qwen3');
+  const stats = page.getByTestId('qwen3-stats');
+  await expect(stats).toContainText('×10⁻⁵');
+  await expect(stats).toContainText('100%');
+  await expect(page.getByTestId('qwen3-validation').locator('tbody tr')).toHaveCount(4);
+  await expect(page.getByTestId('qwen3-validation')).toContainText('identical');
+  await expect(page.getByTestId('qwen3-bench')).toContainText('tok/s');
+});

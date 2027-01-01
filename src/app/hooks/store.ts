@@ -94,7 +94,7 @@ export function useTranscript(): Transcript {
   );
 }
 
-export type PageId = 'playground' | 'interpret' | 'performance' | 'bench' | 'hardware' | 'arch' | 'models';
+export type PageId = 'playground' | 'interpret' | 'qwen3' | 'performance' | 'bench' | 'hardware' | 'arch' | 'models';
 export function navigate(p: PageId): void {
   location.hash = p;
 }

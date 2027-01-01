@@ -1,0 +1,40 @@
+{
+ "model": "Qwen/Qwen3-0.6B",
+ "parameters": 596049920,
+ "dtype": "float32",
+ "promptTokens": 48,
+ "newTokens": 32,
+ "loadSeconds": 4.187078237533569,
+ "cpu": "x86_64",
+ "cpuCount": 4,
+ "numpy": "2.5.3",
+ "platform": "Linux-6.18.44-fc-v5796-x86_64-with-glibc2.39",
+ "weightBytes": 2383937536,
+ "kvCache": {
+  "prefillMs": 315.92246799999657,
+  "decodeMedianMsPerToken": 61.7796650000173,
+  "decodeMeanMsPerToken": 62.673520096772734,
+  "decodeTokensPerSecond": 16.186555883715457,
+  "steps": 31,
+  "text": " a) the number of tokens generated is reduced, b) the number of attention keys and values is reduced, c) the number of tokens generated is increased,"
+ },
+ "noCache": {
+  "prefillMs": 292.41340099997615,
+  "decodeMedianMsPerToken": 373.6996060000024,
+  "decodeMeanMsPerToken": 370.386201999989,
+  "decodeTokensPerSecond": 2.6759460913105526,
+  "steps": 31,
+  "text": " a) the number of tokens generated is reduced, b) the number of attention keys and values is reduced, c) the number of tokens generated is increased,"
+ },
+ "kvCacheSpeedup": 6.048909556241488,
+ "sameTokens": true,
+ "kvCacheBytesAt4096": 939524096,
+ "transformers": {
+  "version": "5.27.1",
+  "torch": "2.16.0+cpu",
+  "threads": 4,
+  "prefillMs": 423.63627600002474,
+  "endToEndTokensPerSecond": 8.213524659724488,
+  "note": "generate() wall time incl. prefill; float32 CPU"
+ }
+}

@@ -1,0 +1,51 @@
+{
+ "model": "Qwen/Qwen3-0.6B",
+ "reference": "transformers 5.27.1 Qwen3ForCausalLM, float32, CPU",
+ "numpy": "2.5.3",
+ "platform": "Linux-6.18.44-fc-v5796-x86_64-with-glibc2.39",
+ "prompts": [
+  {
+   "text": "The capital of France is",
+   "tokens": 5,
+   "maxAbsLogitDiff": 3.6716461181640625e-05,
+   "argmaxAgreement": 1.0,
+   "maxAbsRefLogit": 18.963241577148438,
+   "kvCacheVsFullMaxDiff": 2.384185791015625e-05
+  },
+  {
+   "text": "def fibonacci(n):\n    \"\"\"Return the n-th Fibonacci number.\"\"\"\n",
+   "tokens": 13,
+   "maxAbsLogitDiff": 6.29425048828125e-05,
+   "argmaxAgreement": 1.0,
+   "maxAbsRefLogit": 24.296649932861328,
+   "kvCacheVsFullMaxDiff": 2.6702880859375e-05
+  },
+  {
+   "text": "Photosynthesis converts light energy into",
+   "tokens": 6,
+   "maxAbsLogitDiff": 3.1888484954833984e-05,
+   "argmaxAgreement": 1.0,
+   "maxAbsRefLogit": 21.252365112304688,
+   "kvCacheVsFullMaxDiff": 3.0040740966796875e-05
+  },
+  {
+   "text": "日本の首都は",
+   "tokens": 3,
+   "maxAbsLogitDiff": 7.343292236328125e-05,
+   "argmaxAgreement": 1.0,
+   "maxAbsRefLogit": 21.51181983947754,
+   "kvCacheVsFullMaxDiff": 7.343292236328125e-05
+  }
+ ],
+ "greedy": {
+  "prompt": "Name three primary colors.",
+  "ours": "Three primary colors are **red, blue, and yellow**.",
+  "reference": "Three primary colors are **red, blue, and yellow**.",
+  "identical": true,
+  "tokensCompared": 13,
+  "oursSeconds": 1.6540591716766357,
+  "referenceSeconds": 2.0023720264434814
+ },
+ "maxAbsLogitDiff": 7.343292236328125e-05,
+ "passed": true
+}

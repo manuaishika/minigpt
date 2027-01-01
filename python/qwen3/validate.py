@@ -75,6 +75,7 @@ def main() -> None:
     ids = tok.encode(prompt)
     t0 = time.time()
     ref_out = hf.generate(torch.tensor([ids]), max_new_tokens=args.gen_tokens, do_sample=False)[0, len(ids):].tolist()
+    ref_out = ref_out[: next((i for i, t in enumerate(ref_out) if t in tok.stop_ids), len(ref_out))]  # cut at end-of-turn, as ours does
     hf_s = time.time() - t0
     from qwen3.generate import generate
 
@@ -83,7 +84,7 @@ def main() -> None:
     our_s = time.time() - t0
     n = min(len(res.tokens), len(ref_out))
     report["greedy"] = {
-        "prompt": "Name three primary colors.", "ours": tok.decode(res.tokens), "reference": hf_tok.decode(ref_out),
+        "prompt": "Name three primary colors.", "ours": tok.decode(res.tokens), "reference": hf_tok.decode(ref_out, skip_special_tokens=True),
         "identical": res.tokens[:n] == ref_out[:n] and n > 0, "tokensCompared": n,
         "oursSeconds": our_s, "referenceSeconds": hf_s,
     }

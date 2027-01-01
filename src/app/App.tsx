@@ -10,10 +10,12 @@ import { InterpretPage } from './pages/InterpretPage';
 import { ModelsPage } from './pages/ModelsPage';
 import { PerformancePage } from './pages/PerformancePage';
 import { PlaygroundPage } from './pages/PlaygroundPage';
+import { Qwen3Page } from './pages/Qwen3Page';
 
 const PAGES: { id: PageId; label: string }[] = [
   { id: 'playground', label: 'Studio' },
   { id: 'interpret', label: 'Interpret' },
+  { id: 'qwen3', label: 'Qwen3' },
   { id: 'performance', label: 'Performance' },
   { id: 'bench', label: 'Benchmarks' },
   { id: 'hardware', label: 'Hardware' },
@@ -51,7 +53,7 @@ export function App() {
     return () => window.removeEventListener('hashchange', on);
   }, []);
   const el = {
-    playground: <PlaygroundPage />, interpret: <InterpretPage />, performance: <PerformancePage />, bench: <BenchmarkPage />,
+    playground: <PlaygroundPage />, interpret: <InterpretPage />, qwen3: <Qwen3Page />, performance: <PerformancePage />, bench: <BenchmarkPage />,
     hardware: <HardwarePage />, arch: <ArchitecturePage />, models: <ModelsPage />,
   }[page];
   return (

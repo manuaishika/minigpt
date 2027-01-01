@@ -12,7 +12,7 @@ test.use({
   userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1',
 });
 
-const PAGES = ['playground', 'interpret', 'performance', 'bench', 'hardware', 'arch', 'models'];
+const PAGES = ['playground', 'interpret', 'qwen3', 'performance', 'bench', 'hardware', 'arch', 'models'];
 
 test('every page fits a 393px phone screen without horizontal scrolling', async ({ page }) => {
   await page.goto('/?autotune=0');

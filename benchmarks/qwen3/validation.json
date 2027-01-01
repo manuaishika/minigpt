@@ -40,11 +40,11 @@
  "greedy": {
   "prompt": "Name three primary colors.",
   "ours": "Three primary colors are **red, blue, and yellow**.",
-  "reference": "Three primary colors are **red, blue, and yellow**.<|im_end|>",
+  "reference": "Three primary colors are **red, blue, and yellow**.",
   "identical": true,
   "tokensCompared": 13,
-  "oursSeconds": 1.4506585597991943,
-  "referenceSeconds": 2.3079802989959717
+  "oursSeconds": 1.6540591716766357,
+  "referenceSeconds": 2.0023720264434814
  },
  "maxAbsLogitDiff": 7.343292236328125e-05,
  "passed": true
