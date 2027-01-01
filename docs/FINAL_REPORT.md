@@ -31,9 +31,9 @@ _Date: 2026-11-30. Build environment: Linux cloud container (4 vCPU, 16 GB RAM),
 
 | suite | tests | result |
 |---|---|---|
-| pytest | 16 | **16 passed** |
+| pytest | 26 | **26 passed** |
 | Vitest | 47 | **47 passed** |
-| Playwright | 21 | **21 passed** |
+| Playwright | 22 | **22 passed** |
 | — of which GPU self-test checks | 81 | **80 passed, 0 failed, 1 unsupported** (native f16: adapter lacks `shader-f16`) |
 | TypeScript typecheck | — | clean |
 | Production build | — | succeeds |
@@ -178,3 +178,13 @@ npm run dev                 # http://localhost:5173
 npm run build; npm run preview   # production build at http://localhost:4173
 npm run test:all            # needs Python with numpy, regex, pytest, torch (CPU)
 ```
+
+## 11. Addendum (2027-01-01): Qwen3-0.6B NumPy engine
+
+A second engine, `python/qwen3/`, runs Qwen/Qwen3-0.6B (596,049,920 parameters) in pure NumPy
+(float32). Validation against `transformers` Qwen3ForCausalLM (float32, same checkpoint):
+max |logit difference| 7.34e-5 over 4 prompts (max |logit| 24.3), 100 % top-1 agreement,
+KV-cached decoding within 7.3e-5 of full recompute, greedy chat generation token-identical.
+Decoding on the 4-vCPU build container: 61.8 ms/token (16.2 tok/s) with the KV cache,
+373.7 ms/token without (6.05× speed-up); `transformers` float32 on the same CPU: 8.2 tok/s
+end-to-end. Details and limits: [QWEN3.md](QWEN3.md).

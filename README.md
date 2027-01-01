@@ -6,6 +6,14 @@ No inference libraries: every operation of the forward pass — embedding, Layer
 
 ![Inference Studio: generated tokens tinted by surprisal, with the GPU's top-k alternatives for the selected token](docs/img/playground.png)
 
+## Also inside: Qwen3-0.6B in pure NumPy
+
+[`python/qwen3/`](python/qwen3) is a second engine that runs **Qwen3-0.6B** (596M parameters) with NumPy only — RMSNorm, RoPE, grouped-query attention with QK-norm, SwiGLU, a KV cache and Qwen's byte-level BPE, written from scratch.
+
+* Logits match Hugging Face `transformers` to **7.3 × 10⁻⁵** (100 % top-1 agreement); greedy generation is token-for-token identical.
+* **16.2 tok/s** decoding on a 4-vCPU cloud CPU; the KV cache is **6.05×** faster than recomputing.
+* `npm run qwen3:download && npm run qwen3:chat` — details in [docs/QWEN3.md](docs/QWEN3.md); results on the site's **Qwen3** tab.
+
 ## What you can see in the app
 
 * **Inference Studio** — a base-model document editor. Every generated token is tinted by its surprisal (or the model's entropy); hover one to see the candidates the GPU top-k kernel returned, their probabilities, and that token's wall/GPU latency. Live per-token latency, surprisal and entropy charts, and a KV-cache occupancy map.
@@ -66,9 +74,9 @@ npm run test:all        # typecheck, Vitest, pytest, production build, Playwrigh
 
 | suite | count | what |
 |---|---|---|
-| pytest (`python/tests`) | 16 | NumPy reference ops & model vs PyTorch, KV cache, tokenizer, model format validation |
+| pytest (`python/tests`) | 26 | NumPy reference ops & model vs PyTorch, Qwen3 engine vs `transformers`, KV cache, tokenizers, model format validation |
 | Vitest (`tests/unit`) | 47 | TS CPU reference vs NumPy fixtures, Python↔TS tokenizer parity, manifest validation, f16 conversion, sampling, interpretability probes |
-| Playwright (`tests/browser`) | 21 | GPU self-test (81 checks), WebGPU init, generation, KV-cache reuse, cancellation, context limit, device loss, budgets, invalid models, missing features, autotuner, UI, CPU fallback, GPT-2 |
+| Playwright (`tests/browser`) | 22 | GPU self-test (81 checks), WebGPU init, generation, KV-cache reuse, cancellation, context limit, device loss, budgets, invalid models, missing features, autotuner, UI, CPU fallback, GPT-2 |
 
 Browser tests run real WGSL through WebGPU. By default they use Chromium's SwiftShader adapter so they work in CI; set `IRIS_GPU=hardware` to run them on your GPU.
 
@@ -79,6 +87,7 @@ Browser tests run real WGSL through WebGPU. By default they use Chromium's Swift
 * [MODEL_FORMAT](docs/MODEL_FORMAT.md) — `model.json` / `weights.bin` / `tokenizer.json`, converters
 * [BENCHMARKING](docs/BENCHMARKING.md) — suites, methodology, caveats
 * [DEVELOPMENT](docs/DEVELOPMENT.md) — commands, layout, retraining, adding kernels
+* [QWEN3](docs/QWEN3.md) — the NumPy Qwen3-0.6B engine, validation and benchmarks
 * [ROADMAP](docs/ROADMAP.md) · [PROJECT_STATUS](PROJECT_STATUS.md) · [FINAL_REPORT](docs/FINAL_REPORT.md)
 
 ## Honest limitations

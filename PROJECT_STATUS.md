@@ -18,12 +18,13 @@ _Last updated: 2026-11-30_
 | 8 | Performance engineering | ✅ done (on SwiftShader) | autotuner, profiling, f16/int8, benchmark suite; Iris Xe numbers pending |
 | 9 | User interface | ✅ done | 7 pages incl. Inference Studio (token probabilities) and Interpret (attention, logit lens); UI Playwright tests |
 | 10 | Release preparation | ✅ done | docs, CI, README, final report |
+| 11 | Qwen3-0.6B NumPy engine | ✅ done | `python/qwen3/`; logits vs transformers 7.3e-5, greedy identical, 16.2 tok/s, KV cache 6.05×; Qwen3 tab on the site |
 
 ## Current test results (build container, SwiftShader WebGPU adapter)
 
-* pytest: 16 passed
+* pytest: 26 passed (incl. 10 Qwen3 tests)
 * Vitest: 47 passed
-* Playwright: 21 passed (incl. autotune, GPT-2 on GPU, Studio inspector, Interpret UI and phone layout); GPU self-test 80 pass / 0 fail / 1 unsupported (`shader-f16`)
+* Playwright: 22 passed (incl. autotune, GPT-2 on GPU, Studio inspector, Interpret UI and phone layout); GPU self-test 80 pass / 0 fail / 1 unsupported (`shader-f16`)
 * `npm run build`: succeeds
 
 ## Blockers / not verified

@@ -14,3 +14,4 @@ checkpoints/
 .vite/
 .DS_Store
 public/models/gpt2/
+tsconfig.tsbuildinfo
