@@ -2,7 +2,7 @@
 
 Persistent status for IRIS-GPT. Update after every work session.
 
-_Last updated: 2026-11-30_
+_Last updated: 2027-01-01_
 
 ## Stage summary
 
@@ -24,7 +24,7 @@ _Last updated: 2026-11-30_
 
 * pytest: 26 passed (incl. 10 Qwen3 tests)
 * Vitest: 47 passed
-* Playwright: 22 passed (incl. autotune, GPT-2 on GPU, Studio inspector, Interpret UI and phone layout); GPU self-test 80 pass / 0 fail / 1 unsupported (`shader-f16`)
+* Playwright: 22 tests — 21 passed, 1 skipped in the 2027-01-01 run (the GPT-2 test needs `npm run import:gpt2`; it passed when GPT-2 was imported); incl. autotune, GPT-2 on GPU, Studio inspector, Interpret UI and phone layout); GPU self-test 80 pass / 0 fail / 1 unsupported (`shader-f16`)
 * `npm run build`: succeeds
 
 ## Blockers / not verified
